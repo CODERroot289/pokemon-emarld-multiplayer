@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canvas Animation with Sprites</title>
+  <style>
+    canvas {
+      border: 1px solid black;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="256" height="256"></canvas>
+  <script>const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const spriteSheet = new Image();
+spriteSheet.src = 'C:/Users/User/Desktop/0-0/pokemon/public/img/player.png'; // Replace with your sprite sheet path
+
+// Sprite sheet configuration
+const SPRITE_WIDTH = 15;   // Width of each frame
+const SPRITE_HEIGHT = 22;  // Height of each frame
+const SPRITE_COLUMNS = 6;  // Number of frames in a row on the sprite sheet
+
+let currentFrame = 0;  // Current frame index
+let frameCount = SPRITE_COLUMNS;  // Total number of frames in the sprite sheet row
+let frameX = 30; // X position on the sprite sheet
+let frameY = 0; // Y position on the sprite sheet (if using multiple rows)
+
+// Animation speed control
+let fps = 10; // Frames per second
+let frameInterval = 1000 / fps; // Time between frames in milliseconds
+let lastFrameTime = 0; // Time of the last frame update
+
+// Animation loop
+function gameLoop(timestamp) {
+  if (timestamp - lastFrameTime > frameInterval) {
+    lastFrameTime = timestamp;
+
+    // Update frame index
+    currentFrame = (currentFrame + 1) % frameCount;
+    frameY = currentFrame * SPRITE_HEIGHT;
+
+    // Clear the canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw the current frame
+    ctx.drawImage(
+      spriteSheet,
+      frameX, frameY,
+      SPRITE_WIDTH, SPRITE_HEIGHT, // Source coordinates on the sprite sheet
+      96, 96,
+      SPRITE_WIDTH, SPRITE_HEIGHT          // Destination coordinates on the canvas
+    );
+  }
+
+  // Request the next frame
+  requestAnimationFrame(gameLoop);
+}
+
+// Start the game loop once the sprite sheet is loaded
+spriteSheet.onload = () => {
+  requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>

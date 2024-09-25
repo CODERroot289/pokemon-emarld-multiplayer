@@ -1,0 +1,105 @@
+const socket = io(); // Initialize WebSocket connection
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Prompt for player name and send to server
+// const playerName = prompt("Enter your name:");
+// data = {}
+const playerName = "lol"
+socket.emit('setName', playerName);
+let playerdata
+const playerimg = new Image();
+playerimg.src = './img/player-.png';
+const splayerimg = new Image();
+splayerimg.src = './img/player-.png';
+players = {}
+// Load the map image
+function areObjectsEqual(obj1, obj2) {
+    // Check if both are objects
+    if (typeof obj1 !== 'object' || typeof obj2 !== 'object' || obj1 === null || obj2 === null) {
+        return false;
+    }
+
+    // Compare the number of keys
+    let keys1 = Object.keys(obj1);
+    let keys2 = Object.keys(obj2);
+    if (keys1.length !== keys2.length) {
+        return false;
+    }
+
+    // Compare the values for each key
+    for (let key of ["id","name"]) {
+        if (obj1[key] !== obj2[key]) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+
+socket.on('disconnected', (id) => {
+  delete players[id]
+  // console.log(players)
+})
+socket.on('gameState', (gameState) => {
+  // console.log('Game state received:', gameState);
+
+
+gameState.players.forEach(player => {
+    // console.log(socket.id == player.id)
+    // console.log(player)
+    if(socket.id == player.id){
+      playerdata = player
+
+      // render()
+    }
+    // console.log(`Player: ${player.name}, X: ${player.x}, Y: ${player.y}`);
+  });
+
+});
+
+// Function to update the game state
+// function updateGame(gameState) {
+//   // Clear the canvas
+//   const canvas = document.getElementById('gameCanvas');
+//   const ctx = canvas.getContext('2d');
+//   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+//   // Redraw the map portion
+//   // ctx.drawImage(
+//   //   mapImage, 
+
+//   //   player.x-10, player.y-10 ,
+//   //   480,320,
+//   //   0, 0, 
+//   //   canvas.width, canvas.height
+//   // );
+//   gameState.players.forEach(player => {
+//     if (player.name == playerName){
+
+//       mapImage.onload = () => {
+//         ctx.drawImage(
+//           mapImage, 
+//           player.x-20, player.y-50 ,
+//           480,320,
+//           0, 0, 
+//           canvas.width, canvas.height
+//         );
+//       };
+      // console.log("hf")
+//     }
+
+//   });
+//   // Print player coor
+//   // Draw players as red rectangles
+//   gameState.players.forEach(player => {
+//     console.log("kj")
+//     ctx.fillStyle = 'red';
+//     ctx.fillRect(player.x, player.y, 16, 20); // Draw each player as a red rectangle
+//     ctx.fillStyle = 'black';
+//     ctx.fillText(player.name, player.x, player.y - 5); // Display player name above the rectangle
+//   });
+// }

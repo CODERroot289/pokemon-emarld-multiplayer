@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>FWmon</title>
+    <style>
+        /* Reset margins and padding */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #333; /* Background color of the console */
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Container for the controls and iframe */
+        .container {
+            width: 90%;
+            height: 100%;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Centered iframe */
+        iframe {
+            width: 50%;
+            height: 80%;
+            border: none;
+            background-color: #000; /* Black background for iframe */
+        }
+
+        /* Control Button Styles */
+        .control-button {
+            width: 60px;
+            height: 60px;
+            margin: 10px;
+            background-color: #666;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            text-align: center;
+            line-height: 60px;
+            font-size: 20px;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            user-select: none;
+        }
+
+        /* A and B Buttons */
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            height: 160px;
+        }
+
+        /* D-Pad Layout (Moved to Right Side) */
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 60px);
+            grid-template-rows: repeat(3, 60px);
+            margin-top: 20px;
+        }
+
+        .dpad div:nth-child(1) { grid-area: 1 / 2 / 2 / 3; } /* Up */
+        .dpad div:nth-child(2) { grid-area: 2 / 1 / 3 / 2; } /* Left */
+        .dpad div:nth-child(3) { grid-area: 2 / 3 / 3 / 4; } /* Right */
+        .dpad div:nth-child(4) { grid-area: 3 / 2 / 4 / 3; } /* Down */
+
+        /* Right side controls */
+        .right-controls {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 20%;
+            height: 100%;
+        }
+
+        /* Left side controls (A/B buttons moved to left side) */
+        .left-controls {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 20%;
+            height: 100%;
+        }
+
+        /* Start and Select Buttons */
+        .start-select {
+            display: flex;
+            justify-content: space-around;
+            width: 140px;
+            margin: 20px auto;
+        }
+
+        .start-select .control-button {
+            width: 100px;
+            height: 40px;
+            border-radius: 20px;
+            line-height: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Controls: A and B Buttons -->
+        <div class="left-controls">
+            <div class="buttons">
+                <div class="control-button" onmouseup="releaseKey()">B</div>
+                <div class="control-button">A</div>
+            </div>
+            <div class="start-select">
+                <div class="control-button">Start</div>
+                <div class="control-button">Select</div>
+            </div>
+        </div>
+
+        <!-- Centered Iframe -->
+        <iframe src="http://localhost:3000" id="gameIframe"></iframe>
+
+        <!-- Right Controls: D-Pad -->
+        <div class="right-controls">
+            <div class="dpad">
+                <div class="control-button" onmousedown="pressKey('ArrowUp')" ontouchstart="pressKey('ArrowUp')" onmouseup="releaseKey()" ontouchend="releaseKey()">↑</div>
+                <div class="control-button" onmousedown="pressKey('ArrowLeft')" ontouchstart="pressKey('ArrowLeft')" onmouseup="releaseKey()" ontouchend="releaseKey()">←</div>
+                <div class="control-button" onmousedown="pressKey('ArrowRight')" ontouchstart="pressKey('ArrowRight')" onmouseup="releaseKey()" ontouchend="releaseKey()">→</div>
+                <div class="control-button" onmousedown="pressKey('ArrowDown')" ontouchstart="pressKey('ArrowDown')" onmouseup="releaseKey()" ontouchend="releaseKey()">↓</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function pressKey(key) {
+            const iframe = document.getElementById('gameIframe');
+            iframe.contentWindow.postMessage({ key: key }, '*');
+
+            
+        }
+
+         function releaseKey() {
+            const iframe = document.getElementById('gameIframe');
+            iframe.contentWindow.postMessage({ key: "stop" }, '*');
+
+        }
+         document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+    </script>
+
+</body>
+</html>
