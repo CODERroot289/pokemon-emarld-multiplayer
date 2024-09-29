@@ -225,8 +225,9 @@ socket.on('playerupdate', (splayer) => {
 	    players[splayer.player.id].position.x = splayer.player.x
 	    players[splayer.player.id].position.y = splayer.player.y
 	    players[splayer.player.id].motion = splayer.player.motion
-	    // players[splayer.player.id].frames.xval = splayer.player.frames.xval
+	    players[splayer.player.id].frames.val = splayer.player.val
 
+        
 	// players[splayer.player.id].motion = splayer.player.motion
 	}
   	if (!areObjectsEqual(splayer.player,playerdata)){
@@ -243,11 +244,12 @@ socket.on('playerupdate', (splayer) => {
       frames:{
         max:5,
         xsize:15,
-        ysize:22
-        // xval:0
+        ysize:22,
+        val:0
       }
     })
 	players[splayer.player.id].type = "splayer"
+	players[splayer.player.id].moving = false
     
   }
   else{

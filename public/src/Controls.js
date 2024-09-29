@@ -7,20 +7,27 @@ movement = {
 
 // collision = [[304,288]]
 
-
 function updatepos(){
     const intervalId = setInterval(() => {
       // console.log(`coord: ${playerdata.x},${playerdata.y}`);
       if(player.moving){
             socket.emit('players_data', playerdata);
-            if (player.frames.val < player.frames.max)player.frames.val++
-            else{player.frames.val=0}
+            if (player.frames.val < player.frames.max){
+                player.frames.val++
+                playerdata.val = player.frames.val
+
+            }
+            else{
+                player.frames.val=0
+                playerdata.val=0
+        }
         }
       
       if (Object.values(movement).every(value => value === false)) {
         // clearInterval(intervalId);
         // frames =1
         player.frames.val =0
+        playerdata.val=0
 
       }
 
@@ -93,6 +100,7 @@ window.addEventListener('keydown', function(e) {
             player.motion = "weststanding"
             playerdata.motion = "weststanding"
             player.moving =true
+            playerdata.moving = true
 
             break;
         case 39:
@@ -101,6 +109,7 @@ window.addEventListener('keydown', function(e) {
             player.motion = "eaststanding"
             playerdata.motion = "eaststanding"
             player.moving =true
+            playerdata.moving = true
             // socket.send(playerdata);
 
             break;
@@ -110,6 +119,7 @@ window.addEventListener('keydown', function(e) {
             player.motion = "northstanding"
             playerdata.motion = "northstanding"
             player.moving =true
+            playerdata.moving = true
             // playerdata.y-=16
 
             // console.log("down")
@@ -120,6 +130,7 @@ window.addEventListener('keydown', function(e) {
             player.motion = "southstanding"
             playerdata.motion = "southstanding"
             player.moving =true
+            playerdata.moving = true
             movement.down = true
 
             // playerdata.y+=16
@@ -161,65 +172,65 @@ window.addEventListener('message', function(event) {
 
 
 
-    try{
-        if(player.moving){
-                socket.emit('players_data', playerdata);
-                if (player.frames.val < player.frames.max)player.frames.val++
-                else{player.frames.val=0}
-            }
+    // try{
+    //     if(player.moving){
+    //             socket.emit('players_data', playerdata);
+    //             if (player.frames.val < player.frames.max)player.frames.val++
+    //             else{player.frames.val=0}
+    //         }
           
-          if (Object.values(movement).every(value => value === false)) {
-            // clearInterval(intervalId);
-            // frames =1
-            player.frames.val =0
-          }
-    }
-    catch{}
+    //       if (Object.values(movement).every(value => value === false)) {
+    //         // clearInterval(intervalId);
+    //         // frames =1
+    //         player.frames.val =0
+    //       }
+    // }
+    // catch{}
     switch (event.data.key) {
         case "ArrowLeft":  
- // frames++
-            tile =[playerdata.x-16,playerdata.y]
-            includes = collision.some(a => tile.every((v, i) => v === a[i]));
-            // console.log(includes,tile,collision)
-            if (includes)return
-            playerdata.x-=16
+ // // frames++
+ //            tile =[playerdata.x-16,playerdata.y]
+ //            includes = collision.some(a => tile.every((v, i) => v === a[i]));
+ //            // console.log(includes,tile,collision)
+ //            if (includes)return
+ //            playerdata.x-=16
             
-            player.motion = "westsprinting"
-            playerdata.motion = "westsprinting"
+ //            player.motion = "westsprinting"
+ //            playerdata.motion = "westsprinting"
             // socket.send(playerdata);
+            Object.keys(movement).forEach(v => movement[v] = false)
+
+            movement.left = true
+            player.motion = "weststanding"
+            playerdata.motion = "weststanding"
+            player.moving =true
+            playerdata.moving = true
 
             break;
         case "ArrowRight":
-            tile =[playerdata.x+16,playerdata.y]
-            includes = collision.some(a => tile.every((v, i) => v === a[i]));
-            // console.log(includes,tile,collision)
-            if (includes)return
-            player.motion = "eastsprinting"
-            playerdata.motion = "eastsprinting"
-            playerdata.x+=16
+            Object.keys(movement).forEach(v => movement[v] = false)
+            movement.right = true
+            player.motion = "eaststanding"
+            playerdata.motion = "eaststanding"
+            player.moving =true
+            playerdata.moving = true
             break;
-        case "ArrowUp":  
+        case "ArrowUp": 
+            Object.keys(movement).forEach(v => movement[v] = false) 
      // frames++
-            tile =[playerdata.x,playerdata.y-16]
-            includes = collision.some(a => tile.every((v, i) => v === a[i]));
-            // console.log(includes,tile,collision)
-            if (includes)return
-            playerdata.y-=16
-            
-            player.motion = "northsprinting"
-            playerdata.motion = "northsprinting"
-            // socket.send(playerdata);
+            movement.up = true
+            player.motion = "northstanding"
+            playerdata.motion = "northstanding"
+            player.moving =true
+            playerdata.moving = true
             break;
         case "ArrowDown":
-
-            tile =[playerdata.x,playerdata.y+16]
-            includes = collision.some(a => tile.every((v, i) => v === a[i]));
-            // console.log(includes,tile,collision)
-            if (includes)return
-            playerdata.y+=16
-            
-            player.motion = "southsprinting"
-            playerdata.motion = "southsprinting"
+            Object.keys(movement).forEach(v => movement[v] = false)
+            player.motion = "southstanding"
+            playerdata.motion = "southstanding"
+            player.moving =true
+            playerdata.moving = true
+            movement.down = true
             // socket.send(playerdata);
             break;
         case 90:
