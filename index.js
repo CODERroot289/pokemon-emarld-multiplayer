@@ -80,7 +80,7 @@ io.on('connection', (socket) => {
 
 // Serve the map file
 app.get('/map', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'map.png'));
+  res.sendFile(path.join(__dirname, 'public', '0-1-SLATEPORT CITY.png'));
 });
 
 http.listen(PORT, () => {
