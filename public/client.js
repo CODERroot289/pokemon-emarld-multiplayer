@@ -14,6 +14,7 @@ playerimg.src = './img/player-.png';
 const splayerimg = new Image();
 splayerimg.src = './img/player-.png';
 players = {}
+
 // Load the map image
 function areObjectsEqual(obj1, obj2) {
     // Check if both are objects
@@ -53,7 +54,7 @@ gameState.players.forEach(player => {
     // console.log(player)
     if(socket.id == player.id){
       playerdata = player
-
+      playerdata.val = 0
       // render()
     }
     // console.log(`Player: ${player.name}, X: ${player.x}, Y: ${player.y}`);

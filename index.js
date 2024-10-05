@@ -46,7 +46,7 @@ io.on('connection', (socket) => {
     io.emit('playerupdate', { player });
   })
   socket.on('setName', (name) => {
-    const position = { x: 288, y: 288 }//generateRandomCoordinates();
+    const position = { x: 448, y: 272 }//generateRandomCoordinates();
 
     const player = { id: socket.id, name, x: position.x, y: position.y ,motion:"northstanding"}; // Create a new player with random position
     players.push(player);

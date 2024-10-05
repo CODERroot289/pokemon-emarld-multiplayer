@@ -29,9 +29,11 @@
         }
 
         iframe {
-            min-width: 67%;
+/*            min-width: 67%;*/
 /*            max-width: 68%;*/
-            min-height: 88%;
+
+            width: 90%;             /* Full width */
+            height: 90vh;            /* Full height */
             border: none;
             background-color: #000;
             justify-content: center;
@@ -119,7 +121,8 @@
         </div>
 
         <!-- Centered Iframe -->
-        <iframe src="https://fwmonemarld.up.railway.app/" id="gameIframe" width="480" height="320"></iframe>
+        <!-- <iframe src="https://fwmonemarld.up.railway.app/" id="gameIframe" ></iframe> -->
+        <iframe src="https://fwmonemarld.up.railway.app" id="gameIframe" ></iframe>
 
         <!-- Right Controls: Joystick Container -->
         <div class="right-controls">
@@ -187,20 +190,36 @@
             releaseKey();
             lastDirection = ''; // Reset last direction
         });
+        function changeIframeStyle() {
+            // Access the iframe element
+            const iframe = document.getElementById("gameIframe");
 
-        // Prevent the context menu from showing up on right-click
-        document.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
-        });
-        var iframe = document.getElementById('gameIframe');
-        var style = document.createElement('style');
-        style.textContent =
-          'body {' +
-          '  justify-content: center;' +
-          '  align-items: center;' +
-          '}' 
-        ;
-        iframe.contentDocument.head.appendChild(style);
+            // Ensure the iframe is fully loaded
+            iframe.onload = () => {
+                // Access the content inside the iframe
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+
+                // Change the background color of the body inside the iframe
+                // iframeDoc.body.style.height= "auto"
+                canvas =iframeDoc.getElementById("gameCanvas");
+                canvas.style.height = "auto"
+                canvas.style.width= "100vw";
+
+                iframeDoc.body.style.display= "inline-grid"
+                // iframeDoc.body.canvas.style.display= "inline-grid"
+
+                // Example of changing the text color
+                // iframeDoc.body.style.color = "white";
+
+                // Example of adding a border to the content div inside the iframe
+                // const contentDiv = iframeDoc.querySelector(".content");
+                // if (contentDiv) {
+                    // contentDiv.style.border = "3px dashed black";
+                // }
+            };
+        }
+        changeIframeStyle()
+
     </script>
 </body>
 </html>

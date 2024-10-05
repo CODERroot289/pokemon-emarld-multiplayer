@@ -4,8 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Multiplayer 2D Game</title>
+  <style>
+        body, html {
+            margin: 0;            /* Remove default margins */
+            padding: 0;           /* Remove default padding */
+/*            overflow: hidden;      Prevent scrolling */
+            display: flex;
+            height: 100vh;         /* Set height to 100% */
+/*            align-content: space-between;*/
+/*            align-content: center;*/
+/*            ri*/
+/*            place-content: center;*/
+/*            align-content: space-between;*/
+            justify-content: center;
+        }
+        canvas {
+/*            display: block; */
+            height: 100vh;
+                  /* Remove spacing */
+        }
+    </style>
 </head>
 <body>
+  <div></div>
 <canvas id="gameCanvas" width="480" height="320"></canvas>
   <script src="/socket.io/socket.io.js"></script> <!-- Socket.io client library -->
   <script src="client.js"></script>
