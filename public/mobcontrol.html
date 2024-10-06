@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <title>FWmon</title>
     <style>
         body, html {
@@ -58,7 +59,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-around;
-            height: 160px;
+            height: 242px;
         }
 
         .left-controls {
@@ -107,10 +108,11 @@
     <script src="https://cdn.jsdelivr.net/npm/nipplejs@0.9.0/dist/nipplejs.min.js"></script>
 </head>
 <body>
-    <div class="container">
+    <div class="container" id="con">
         <!-- Left Controls: A and B Buttons -->
         <div class="left-controls">
             <div class="buttons">
+                <div class="control-button" id ="fullscreen"><i id="icon" class="fas fa-expand"></i></div>
                 <div class="control-button" onmouseup="releaseKey()">B</div>
                 <div class="control-button">A</div>
             </div>
@@ -133,7 +135,40 @@
     <script>
         let sendInterval; // Timer variable to control delay
         let lastDirection = ''; // Store last sent direction to avoid duplicate messages
+        let fullscreen = false
 
+        const fullscreenButton = document.getElementById("fullscreen");
+        const fullscreenDiv = document.getElementById("con");
+
+        // Add click event to the button to make the div fullscreen
+        fullscreenButton.addEventListener("click", () => {
+        if(fullscreen ==false){
+
+            if (fullscreenDiv.requestFullscreen) {
+                fullscreenDiv.requestFullscreen();
+            } else if (fullscreenDiv.mozRequestFullScreen) { // Firefox
+                fullscreenDiv.mozRequestFullScreen();
+            } else if (fullscreenDiv.webkitRequestFullscreen) { // Chrome, Safari, Opera
+                fullscreenDiv.webkitRequestFullscreen();
+            } else if (fullscreenDiv.msRequestFullscreen) { // IE/Edge
+                fullscreenDiv.msRequestFullscreen();
+            }
+        }
+         else{
+
+            if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.mozCancelFullScreen) { // Firefox
+                    document.mozCancelFullScreen();
+                } else if (document.webkitExitFullscreen) { // Chrome, Safari, Opera
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) { // IE/Edge
+                    document.msExitFullscreen();
+                }
+            fullscreen = true   
+
+         }   
+        });
         // Send a key press to the game iframe
         function pressKey(key) {
             const iframe = document.getElementById('gameIframe');
