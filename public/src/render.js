@@ -92,6 +92,13 @@ updatepval(con){
 				this.position.x+this.ox,this.position.y+this.oy,
 				this.frames.xsize,this.frames.ysize
 				)
+			if (chatmsg !=""){
+
+			ctx.fillStyle = 'black';
+			ctx.font = '10px Arial';
+			ctx.textAlign = 'center';
+			ctx.fillText(`${chatmsg.split(":")[1]}`, this.position.x+5+this.ox,this.position.y+-4+this.oy);
+			}
 			// console.log(this.frames.val)
 
 			}

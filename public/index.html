@@ -44,14 +44,19 @@
   <div></div>
 <canvas id="gameCanvas" width="480" height="320"></canvas>
 <div id="messageContainer" ></div>
-<input type="text" id="myInput" placeholder="Type here..." />
+<input type="text" id="myInput" maxlength="30" autocomplete="off" placeholder="Type here..." />
   <script src="/socket.io/socket.io.js"></script> <!-- Socket.io client library -->
   <script src="client.js"></script>
   <script>
     let chatmsg = ""
     const myInput = document.getElementById('myInput');
     const messageContainer = document.getElementById('messageContainer');
-
+    myInput.addEventListener('keydown', (event) => {
+        // Check if an arrow key is pressed (left, right, up, down)
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+            disableHover();
+        }
+    });
     myInput.addEventListener('keypress', (event) => {
       if (event.key === 'Enter') {
             chatmsg = ` ${playerName}: ${myInput.value}`;

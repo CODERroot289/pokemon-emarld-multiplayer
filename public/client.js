@@ -45,7 +45,12 @@ socket.on('disconnected', (id) => {
   delete players[id]
   // console.log(players)
 })
+function clear_say(){
+    chatmsg = ""
+}
 socket.on('getmsg', (msg) => {
+    // const startDate = new Date(dateTime1);
+    // const endDate = new Date(dateTime2);
 
     const messageElement = document.createElement('div');
     messageElement.textContent = msg;
@@ -55,6 +60,8 @@ socket.on('getmsg', (msg) => {
                 // Remove the oldest message (first child)
         messageContainer.removeChild(messageContainer.firstChild);
     }
+    messageContainer.scrollTop = messageContainer.scrollHeight;
+    setTimeout(clear_say, 5000);
 
 
 })
