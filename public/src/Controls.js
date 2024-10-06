@@ -90,6 +90,15 @@ function updatepos(){
 }
 
 setTimeout(updatepos, 1000);
+
+
+
+
+
+
+
+
+
 window.addEventListener('keydown', function(e) {
     
     switch (e.keyCode) {

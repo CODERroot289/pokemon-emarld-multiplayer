@@ -66,6 +66,7 @@ updatepval(con){
 		}
 	draw() {
 		// console.log(this.position)
+
 		if (this.type == "player"){
 			let xval = 0
 			if (this.motion.startsWith("south")){
@@ -279,6 +280,7 @@ function render() {
 			    	}
 
 			    	try{
+			    		player.type= "player"
 				    	player.draw()
 				    	if(Object.keys(players)[0])
 				    		for (x of Object.keys(players)){
@@ -308,8 +310,12 @@ function render() {
       	requestAnimationFrame(run);
     	}
   	}
+  	
 
-  run();
+
+setTimeout(run, 1000);
+
+  // run();
 }
 // Handle receiving game state updates
 socket.on('playerupdate', (splayer) => {
