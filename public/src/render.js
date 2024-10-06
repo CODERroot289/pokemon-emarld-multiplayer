@@ -125,7 +125,8 @@ updatepval(con){
 				)
 			ctx.fillStyle = 'black';
 			ctx.font = '10px Arial';
-			ctx.fillText(`${this.name}`, this.position.x-(playerdata.x-(Math.floor(480/2)))+1+this.ox,this.position.y-(playerdata.y-(Math.floor(320/2)))-5+this.frames.ysize+8+this.oy);
+			ctx.textAlign = 'center';
+			ctx.fillText(`${this.name}`, this.position.x-(playerdata.x-(Math.floor(480/2)))+8+this.ox,this.position.y-(playerdata.y-(Math.floor(320/2)))-5+this.frames.ysize+8+this.oy);
 			}
 			// console.log("drawing..")
 			// if(!this.moving)return
@@ -219,6 +220,7 @@ function render() {
 				function renderFPS() {
 					  ctx.fillStyle = 'black';
 					  ctx.font = '16px Arial';
+					  ctx.textAlign = 'left';
 					  ctx.fillText(`FPS: ${fps}`, 10, 20);
 					}
 			    function loadmap() {
