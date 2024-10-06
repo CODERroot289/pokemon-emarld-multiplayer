@@ -4,8 +4,10 @@ let frameCount = 0;
 let fpsInterval = 1000; // Calculate FPS every 1000 milliseconds (1 second)
 let lastFpsUpdate = Date.now(); // Initialize with the current time
 frames = 0
-
-
+resx = 0
+resy = 0
+boundarymoment =false
+sboundarymoment =false
 
 // const playerimg = new Image();
 // playerimg.src = './img/player-.png';
@@ -13,7 +15,7 @@ frames = 0
 
 
 class Sprite{
-	constructor({position,velocity,image,type,frames = {max:1,xsize:0,ysize:0,stripe:1}}){
+	constructor({position,velocity,image,name,type,frames = {max:1,xsize:0,ysize:0,stripe:1}}){
 		this.position = position
 		this.image = image
 		this.frames = {...frames,val:0,elapsed:0}
@@ -23,9 +25,45 @@ class Sprite{
 		this.type = type
 		this.moving = false
 		this.motion = "northstanding"
+		this.name = name
+		this.ox = 0
+		this.oy = 0
 		}
 
 	}
+updatepval(con){
+
+			this.ox = 0
+			this.oy = 0
+			if (con == true){
+				
+				this.ox= Math.floor((playerdata.x/16)-Math.floor((480/16)/2))*16
+			  this.oy=  Math.floor((playerdata.y/16)-Math.floor((320/16)/2))*16
+			  
+			  if (this.ox<0){
+			  	this.ox = this.ox
+			  }
+			  else if (this.ox>(resx-480)){
+			  	this.ox-=resx-480
+			 
+			  }
+			  else this.ox = 0
+			  
+
+			  if (this.oy<0){
+			  	this.oy =this.oy
+			  	
+			  }
+			  else if (this.oy>(resy-320)){
+			  	this.oy-=resy-320
+
+
+			  }
+			  else this.oy = 0
+			  boundarymoment = false
+			  // console.log(this.ox,this.oy)
+			}
+		}
 	draw() {
 		// console.log(this.position)
 		if (this.type == "player"){
@@ -45,14 +83,17 @@ class Sprite{
 			// if (this.moving){
 			// 	this.frames.val =0
 			// }
+			this.updatepval(boundarymoment)
 			ctx.drawImage(
 				this.image,
 				xval*15,
 				this.frames.val*22,
 				this.frames.xsize,this.frames.ysize,
-				this.position.x,this.position.y,
+				this.position.x+this.ox,this.position.y+this.oy,
 				this.frames.xsize,this.frames.ysize
 				)
+			// console.log(this.frames.val)
+
 			}
 		if (this.type == "splayer"){
 			let xval = 0
@@ -68,17 +109,23 @@ class Sprite{
 			if (this.motion.startsWith("east")){
 				xval = 3
 			}
-			// if (this.moving){
-			// 	this.frames.val =0
+			
+			this.updatepval(sboundarymoment)
+
+			// console.log(this.ox,this.oy)
+			//   console.log((this.position.x-(playerdata.x-(Math.floor(480/2)))+1)-this.ox,(this.position.y-(playerdata.y-(Math.floor(320/2)))-5)-this.oy)
 			// }
 			ctx.drawImage(
 				this.image,
 				xval*15,
 				this.frames.val*22,
 				this.frames.xsize,this.frames.ysize,
-				this.position.x-(playerdata.x-(Math.floor(480/2)))+1,this.position.y-(playerdata.y-(Math.floor(320/2)))-5,
+				(this.position.x-(playerdata.x-(Math.floor(480/2)))+1)+this.ox,(this.position.y-(playerdata.y-(Math.floor(320/2)))-5)+this.oy,
 				this.frames.xsize,this.frames.ysize
 				)
+			ctx.fillStyle = 'black';
+			ctx.font = '10px Arial';
+			ctx.fillText(`${this.name}`, this.position.x-(playerdata.x-(Math.floor(480/2)))+1+this.ox,this.position.y-(playerdata.y-(Math.floor(320/2)))-5+this.frames.ysize+8+this.oy);
 			}
 			// console.log("drawing..")
 			// if(!this.moving)return
@@ -100,6 +147,7 @@ const player = new Sprite({
 		y:(Math.floor((320/16)/2)*16)-5
 	},
 	type:"player",
+	name: playerName,
 	image:playerimg,
 	frames:{
 		max:5,
@@ -176,10 +224,45 @@ function render() {
 			    function loadmap() {
 			    	const mapImage = new Image();
 			    	mapImage.src = '/map'; 
+			    	resx = mapImage.width
+			    	resy = mapImage.height
+			    	lx= Math.floor((playerdata.x/16)-Math.floor((480/16)/2))*16
+			    	ly=  Math.floor((playerdata.y/16)-Math.floor((320/16)/2))*16
+			    	if (lx<0){
+
+			    		boundarymoment = true
+			    		sboundarymoment = true
+
+			    		lx=0
+
+			    	}
+			    	if(ly<0){
+			    		boundarymoment = true
+			    		sboundarymoment = true
+
+			    		// console.log(ly)
+			    		ly=0
+			    	}
+
+			    	if(lx>(mapImage.width-480)){
+			    		boundarymoment = true
+			    		sboundarymoment = true
+
+			    		lx=(mapImage.width-480)
+			    		// console.log(lx)
+			    	}
+			    	if(ly>((mapImage.height-320))){
+			    		boundarymoment = true
+			    		sboundarymoment = true
+
+			    		ly=(mapImage.height-320)
+			    		// console.log(ly)
+			    	}
+			    	// else{console.log(ly,lx,mapImage.width,mapImage.height)}
 			    	mapImage.onload = () => {
 			    		ctx.drawImage(
 			    	    	mapImage, 
-				    	    Math.floor((playerdata.x/16)-Math.floor((480/16)/2))*16, Math.floor((playerdata.y/16)-Math.floor((320/16)/2))*16, 
+				    	    lx,ly, 
 				    	    480,320,
 				    	    0, 0, 
 				    	    canvas.width, canvas.height
@@ -208,7 +291,7 @@ function render() {
 
 
 				    }
-				    catch{}
+				    catch(e){console.log(e)}
 				    };
 			    loadmap()
 			    renderFPS()
@@ -226,6 +309,7 @@ socket.on('playerupdate', (splayer) => {
 	    players[splayer.player.id].position.y = splayer.player.y
 	    players[splayer.player.id].motion = splayer.player.motion
 	    players[splayer.player.id].frames.val = splayer.player.val
+	    players[splayer.player.id].name = splayer.player.name
 
         
 	// players[splayer.player.id].motion = splayer.player.motion
@@ -240,6 +324,7 @@ socket.on('playerupdate', (splayer) => {
       x:splayer.player.x,
       y:splayer.player.y
       },
+      name: "lol",
       image:splayerimg,
       frames:{
         max:5,

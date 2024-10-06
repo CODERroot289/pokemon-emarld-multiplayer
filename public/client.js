@@ -6,9 +6,9 @@ const ctx = canvas.getContext('2d');
 // Prompt for player name and send to server
 // const playerName = prompt("Enter your name:");
 // data = {}
-const playerName = "lol"
-socket.emit('setName', playerName);
 let playerdata
+const playerName = prompt("Please enter your name", "");
+socket.emit('setName', playerName);
 const playerimg = new Image();
 playerimg.src = './img/player-.png';
 const splayerimg = new Image();
@@ -55,6 +55,7 @@ gameState.players.forEach(player => {
     if(socket.id == player.id){
       playerdata = player
       playerdata.val = 0
+      playerdata.name = playerName
       // render()
     }
     // console.log(`Player: ${player.name}, X: ${player.x}, Y: ${player.y}`);
