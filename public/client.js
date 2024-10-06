@@ -46,7 +46,7 @@ socket.on('disconnected', (id) => {
   // console.log(players)
 })
 socket.on('getmsg', (msg) => {
-    console.log(msg)
+
     const messageElement = document.createElement('div');
     messageElement.textContent = msg;
     const MAX_MESSAGES = 8; // Maximum number of messages allowed
