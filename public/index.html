@@ -23,13 +23,60 @@
             height: 100vh;
                   /* Remove spacing */
         }
+        #myInput {
+            position: absolute;
+            top: 95vh; /* Adjust position as needed */
+            left: 15vw; /* Adjust position as needed */
+            z-index: 1; /* Make sure the input is on top */
+        }
+        #messageContainer {
+            position: absolute;
+            top: 80vh; /* Adjust position as needed */
+            left: 15vw; /* Adjust position as needed */
+            z-index: 1; /* Make sure the input is on top */
+            white-space: pre-wrap;
+            overflow-y: auto;
+        }
+
     </style>
 </head>
 <body>
   <div></div>
 <canvas id="gameCanvas" width="480" height="320"></canvas>
+<div id="messageContainer" ></div>
+<input type="text" id="myInput" placeholder="Type here..." />
   <script src="/socket.io/socket.io.js"></script> <!-- Socket.io client library -->
   <script src="client.js"></script>
+  <script>
+    let chatmsg = ""
+    const myInput = document.getElementById('myInput');
+    const messageContainer = document.getElementById('messageContainer');
+
+    myInput.addEventListener('keypress', (event) => {
+      if (event.key === 'Enter') {
+            chatmsg = ` ${playerName}: ${myInput.value}`;
+            if (chatmsg != ""){
+
+              socket.emit('chatmsg', chatmsg);
+            }
+            myInput.value = '';
+            event.preventDefault(); // Prevents new line in textarea
+        }
+      })
+    function updatelayout() {
+      // body...
+    const tcanvas = document.getElementById('gameCanvas');
+    const rect = tcanvas.getBoundingClientRect();
+    myInput.style.left= `${rect.left}px`
+    myInput.style.width= `${Math.abs(tcanvas.width*.5)}px`
+    messageContainer.style.left = `${rect.left}px`
+    messageContainer.style.width= `${Math.abs(tcanvas.width*.5)}px`
+    // messageContainer.style.height= `${Math.abs(tcanvas.height*.3)}px`
+    messageContainer.style.maxHeight= `${Math.abs(tcanvas.height*.3)}px`
+    }
+    updatelayout()
+  window.addEventListener('resize',updatelayout);
+  </script>
   <!-- <script src="./src/Player.js"></script> -->
   <script src="./src/Controls.js"></script>
   <script src="./src/collision.js"></script>

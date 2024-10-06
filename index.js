@@ -45,6 +45,10 @@ io.on('connection', (socket) => {
     }
     io.emit('playerupdate', { player });
   })
+  socket.on('chatmsg', (chatmsg) => {
+    io.emit('getmsg', chatmsg);
+
+  })
   socket.on('setName', (name) => {
     const position = { x: 304, y: 320 }//generateRandomCoordinates();
 

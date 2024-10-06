@@ -45,6 +45,19 @@ socket.on('disconnected', (id) => {
   delete players[id]
   // console.log(players)
 })
+socket.on('getmsg', (msg) => {
+    console.log(msg)
+    const messageElement = document.createElement('div');
+    messageElement.textContent = msg;
+    const MAX_MESSAGES = 8; // Maximum number of messages allowed
+    messageContainer.appendChild(messageElement);
+    if (messageContainer.childElementCount > MAX_MESSAGES) {
+                // Remove the oldest message (first child)
+        messageContainer.removeChild(messageContainer.firstChild);
+    }
+
+
+})
 socket.on('gameState', (gameState) => {
   // console.log('Game state received:', gameState);
 
@@ -56,6 +69,7 @@ gameState.players.forEach(player => {
       playerdata = player
       playerdata.val = 0
       playerdata.name = playerName
+      playerdata.msg = chatmsg
       // render()
     }
     // console.log(`Player: ${player.name}, X: ${player.x}, Y: ${player.y}`);
