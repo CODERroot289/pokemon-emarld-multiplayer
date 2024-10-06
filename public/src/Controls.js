@@ -86,7 +86,7 @@ function updatepos(){
         // socket.send(playerdata);
         }
         
-    }, 150);
+    }, 190);
 }
 updatepos()
 window.addEventListener('keydown', function(e) {
