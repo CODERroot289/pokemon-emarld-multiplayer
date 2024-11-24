@@ -37,14 +37,30 @@
             white-space: pre-wrap;
             overflow-y: auto;
         }
+        #gameOverlay{
+          position: absolute;
+          opacity: 0;
+          background: black;
+          top:0;
+          left:0;
+          right:0;
+          bottom:0;
+
+        }
 
     </style>
 </head>
 <body>
-  <div></div>
+  <div style="position: relative;">
+    
+  <div id="gameOverlay">
+    
+  </div>
 <canvas id="gameCanvas" width="480" height="320"></canvas>
+</div>
 <div id="messageContainer" ></div>
 <input type="text" id="myInput" maxlength="30" autocomplete="off" placeholder="Type here..." />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> 
   <script src="/socket.io/socket.io.js"></script> <!-- Socket.io client library -->
   <script src="client.js"></script>
   <script src="./src/Controls.js"></script>
@@ -85,6 +101,7 @@
   </script>
   <!-- <script src="./src/Player.js"></script> -->
   <script src="./src/collision.js"></script>
+  <script src="./src/wild_zone.js"></script>
   <script src="./src/render.js"></script>
 </body>
 </html>

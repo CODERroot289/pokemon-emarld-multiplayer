@@ -4,11 +4,23 @@ movement = {
     "left":false,
     "right":false,
 }
-
+let battle_initiation = false 
+targetdif = 0
+let lastkey = ""
 // collision = [[304,288]]
 
 function updatepos(){
     const intervalId = setInterval(() => {
+      if (targetdif == 0){
+        // _battle = 0
+
+      if (battle_initiation){
+        battle= true
+        // _battle = 0
+        // console.log("s")
+        return
+
+    }
       // console.log(`coord: ${playerdata.x},${playerdata.y}`);
       if(player.moving){
             socket.emit('players_data', playerdata);
@@ -19,7 +31,7 @@ function updatepos(){
             }
             else{
                 player.frames.val=0
-                playerdata.val=0
+                playerdata["val"]=0
         }
         }
       
@@ -27,66 +39,135 @@ function updatepos(){
         // clearInterval(intervalId);
         // frames =1
         player.frames.val =0
-        playerdata.val=0
+        playerdata["val"]=0
 
       }
 
-      if (movement.left == true){
+
+      function tile_detect(l){
+
+          m = [movement.right,movement.left, movement.down,movement.up]
+          td = [[16,0],[-16,0],[0,16],[0,-16]]
+          for (i of m){
+            if (i == true){
+                x = td[m.indexOf(i)]
+                tile = [playerdata.x+x[0],playerdata.y+x[1]]
+                boolean = l.some(a => tile.every((v, i) => v === a[i]));
+                return boolean
+
+
+            }
+          }
+      }
+
+      boundary = tile_detect(collision)
+      if(boundary)return
+      battle_initiation = tile_detect(battle_zone)
+      // if(battle_St)battle = true
+      function move(changepos){
+        let i = 0
+        let walkdelay
+        walkdelay = setInterval(() => {
+
+
+        // for (var i = 0; i <=15 ; i++) {
+            // console.log(i)
+            targetdif = i
+            if (targetdif==15){
+                targetdif = 0
+                clearInterval(walkdelay)
+                // console.log("hi")
+            }
+            if(changepos[1]<0){
+                playerdata.y-=1
+
+            }
+            else if(changepos[1]>0){
+                playerdata.y+=1
+            }
+
+            if(changepos[0]<0){
+            playerdata.x-=1
+
+            }
+            else if(changepos[0]>0){
+                playerdata.x+=1
+            }
+
+            // console.log(targetdif)
+            i++
+        // }
+        }, 5);
+      }
+
+      if (movement.left == true && lastkey == "a"){
         // frames++
-        tile =[playerdata.x-16,playerdata.y]
-        includes = collision.some(a => tile.every((v, i) => v === a[i]));
-        // console.log(includes,tile,collision)
-        if (includes)return
-        playerdata.x-=16
+        // tile =[playerdata.x-16,playerdata.y]
+        // includes = collision.some(a => tile.every((v, i) => v === a[i]));
+        // // console.log(includes,tile,collision)
+        // if (includes)return
+        // playerdata.x-=16
+        move([-1,0])
         
         player.motion = "westsprinting"
         playerdata.motion = "westsprinting"
         // socket.send(playerdata);
+        
 
         }
 
-      if (movement.up == true){
+      if (movement.up == true && lastkey == "w"){
         // frames++
-        tile =[playerdata.x,playerdata.y-16]
-        includes = collision.some(a => tile.every((v, i) => v === a[i]));
-        // console.log(includes,tile,collision)
-        if (includes)return
-        playerdata.y-=16
+        // tile =[playerdata.x,playerdata.y-16]
+        // includes = collision.some(a => tile.every((v, i) => v === a[i]));
+        // // console.log(includes,tile,collision)
+        // if (includes)return
         
+        // playerdata.y-=16
+        move([0,-1])
+
         player.motion = "northsprinting"
         playerdata.motion = "northsprinting"
         // socket.send(playerdata);
+        
         }
 
-      if (movement.down == true){
+      if (movement.down == true  && lastkey == "s"){
         // frames++
 
-        tile =[playerdata.x,playerdata.y+16]
-        includes = collision.some(a => tile.every((v, i) => v === a[i]));
-        // console.log(includes,tile,collision)
-        if (includes)return
-        playerdata.y+=16
+        // tile =[playerdata.x,playerdata.y+16]
+        // includes = collision.some(a => tile.every((v, i) => v === a[i]));
+        // // console.log(includes,tile,collision)
+        // if (includes)return
+        // playerdata.y+=16
+        move([0,1])
         
         player.motion = "southsprinting"
         playerdata.motion = "southsprinting"
         // socket.send(playerdata);
+        
         }
 
-      if (movement.right == true){
+      if (movement.right == true  && lastkey == "d"){
         // frames++
 
-        tile =[playerdata.x+16,playerdata.y]
-        includes = collision.some(a => tile.every((v, i) => v === a[i]));
-        // console.log(includes,tile,collision)
-        if (includes)return
+        // tile =[playerdata.x+16,playerdata.y]
+        // includes = collision.some(a => tile.every((v, i) => v === a[i]));
+        // // console.log(includes,tile,collision)
+        // if (includes)return
         player.motion = "eastsprinting"
         playerdata.motion = "eastsprinting"
-        playerdata.x+=16
+        // playerdata.x+=16
+        move([1,0])
+     
         
         // socket.send(playerdata);
         }
+
+      }
+
         
-    }, 190);
+    }, 150);
 }
 
 setTimeout(updatepos, 1000);
@@ -106,6 +187,7 @@ window.addEventListener('keydown', function(e) {
             // console.log(playerdata.x-16)
             // io.emit('posupdate', playerdata.x+16 )
            // const data = JSON.stringify({ x, y });
+            lastkey = "a"
             movement.left = true
             player.motion = "weststanding"
             playerdata.motion = "weststanding"
@@ -115,6 +197,7 @@ window.addEventListener('keydown', function(e) {
             break;
         case 39:
             // console.log(playerdata.x)
+            lastkey = "d"
             movement.right = true
             player.motion = "eaststanding"
             playerdata.motion = "eaststanding"
@@ -125,6 +208,7 @@ window.addEventListener('keydown', function(e) {
             break;
         case 38 :  
             // console.log(playerdata.x)
+            lastkey = "w"
             movement.up = true
             player.motion = "northstanding"
             playerdata.motion = "northstanding"
@@ -137,6 +221,7 @@ window.addEventListener('keydown', function(e) {
             break;
         case 40:
             // console.log(playerdata.x)
+            lastkey = "s"
             player.motion = "southstanding"
             playerdata.motion = "southstanding"
             player.moving =true
@@ -152,6 +237,7 @@ window.addEventListener('keydown', function(e) {
             // console.log(playerdata.x-16)
             // io.emit('posupdate', playerdata.x+16 )
            // const data = JSON.stringify({ x, y });
+            lastkey = "a"
             movement.left = true
             player.motion = "weststanding"
             playerdata.motion = "weststanding"
@@ -161,6 +247,7 @@ window.addEventListener('keydown', function(e) {
             break;
         case "d":
             // console.log(playerdata.x)
+            lastkey = "d"
             movement.right = true
             player.motion = "eaststanding"
             playerdata.motion = "eaststanding"
@@ -172,6 +259,7 @@ window.addEventListener('keydown', function(e) {
         case "w" :  
             // console.log(playerdata.x)
             movement.up = true
+            lastkey = "w"
             player.motion = "northstanding"
             playerdata.motion = "northstanding"
             player.moving =true
@@ -183,6 +271,7 @@ window.addEventListener('keydown', function(e) {
             break;
         case "s":
             // console.log(playerdata.x)
+            lastkey = "s"
             player.motion = "southstanding"
             playerdata.motion = "southstanding"
             player.moving =true

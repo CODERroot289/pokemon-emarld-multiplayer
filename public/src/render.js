@@ -6,12 +6,30 @@ let lastFpsUpdate = Date.now(); // Initialize with the current time
 frames = 0
 resx = 0
 resy = 0
-boundarymoment =false
-sboundarymoment =false
 
+
+
+boundarymoment =false
+const wx = 480
+const wy = 320
+sboundarymoment ={
+	x:false,
+	y:false
+}
+battle = false
+_battle = 0
+let started = false
 // const playerimg = new Image();
 // playerimg.src = './img/player-.png';
+let limitfps = 30; // Desired fps
+let now, then, interval, delta;
 
+interval = 1000 / limitfps; // Interval between frames
+then = Date.now();
+
+function sboundary_moment(con){
+		Object.keys(sboundarymoment).forEach(v => sboundarymoment[v] = con)
+	}
 
 
 class Sprite{
@@ -25,26 +43,27 @@ class Sprite{
 		this.type = type
 		this.moving = false
 		this.motion = "northstanding"
+		this.msg = ""
 		this.name = name
 		this.ox = 0
 		this.oy = 0
 		}
 
 	}
-updatepval(con){
+	updatepval(con,pd){
 
 			this.ox = 0
 			this.oy = 0
 			if (con == true){
 				
-				this.ox= Math.floor((playerdata.x/16)-Math.floor((480/16)/2))*16
-			  this.oy=  Math.floor((playerdata.y/16)-Math.floor((320/16)/2))*16
+				this.ox= Math.floor((pd.x/16)-Math.floor((wx/16)/2))*16
+			  this.oy=  Math.floor((pd.y/16)-Math.floor((wy/16)/2))*16
 			  
 			  if (this.ox<0){
 			  	this.ox = this.ox
 			  }
-			  else if (this.ox>(resx-480)){
-			  	this.ox-=resx-480
+			  else if (this.ox>(resx-wx)){
+			  	this.ox-=resx-wx
 			 
 			  }
 			  else this.ox = 0
@@ -54,8 +73,8 @@ updatepval(con){
 			  	this.oy =this.oy
 			  	
 			  }
-			  else if (this.oy>(resy-320)){
-			  	this.oy-=resy-320
+			  else if (this.oy>(resy-wy)){
+			  	this.oy-=resy-wy
 
 
 			  }
@@ -84,7 +103,7 @@ updatepval(con){
 			// if (this.moving){
 			// 	this.frames.val =0
 			// }
-			this.updatepval(boundarymoment)
+			this.updatepval(boundarymoment,playerdata)
 			ctx.drawImage(
 				this.image,
 				xval*15,
@@ -99,6 +118,7 @@ updatepval(con){
 			ctx.font = '10px Arial';
 			ctx.textAlign = 'center';
 			ctx.fillText(`${chatmsg.split(":")[1]}`, this.position.x+5+this.ox,this.position.y+-4+this.oy);
+			
 			}
 			// console.log(this.frames.val)
 
@@ -117,24 +137,63 @@ updatepval(con){
 			if (this.motion.startsWith("east")){
 				xval = 3
 			}
-			
-			this.updatepval(sboundarymoment)
+			let pd ={} 
+			Object.assign(pd,playerdata)
 
 			// console.log(this.ox,this.oy)
-			//   console.log((this.position.x-(playerdata.x-(Math.floor(480/2)))+1)-this.ox,(this.position.y-(playerdata.y-(Math.floor(320/2)))-5)-this.oy)
+			//   console.log((this.position.x-(playerdata.x-(Math.floor(wx/2)))+1)-this.ox,(this.position.y-(playerdata.y-(Math.floor(wy/2)))-5)-this.oy)
+			// }let pdx = playerdata.x
+			// let pdy = playerdata.y
+			// let pdx = playerdata.x
+			if (pd.x%16 > 0 && sboundarymoment.x == true){
+
+				// console.log(pd.x,(Math.floor(pd.x/16)+1)*16)
+				pd.x =(Math.floor(pd.x/16)+1)*16
+			}
+			if (pd.y%16 > 0 && sboundarymoment.y == true){
+
+				// console.log(pd.y,(Math.floor(pd.y/16)+1)*16)
+				pd.y =(Math.floor(pd.y/16)+1)*16
+			}
 			// }
+			// if (pd.x%16 > 8 && sboundarymoment == true){
+
+			// 	console.log(pd.x,16-pd.x%16)
+			// 	pd.x += 16-pd.x%16
+			// }
+			// if (pd.y%16 <= 8 && sboundarymoment == true){
+
+			// 	pd.y += pd.y%16
+			// }
+			// // }
+			// if (pd.y%16 > 8 && sboundarymoment == true){
+
+			// 	pd.y +=16-pd.y%16
+			// }
+			if (sboundarymoment.x == true && sboundarymoment.y == true)this.updatepval(true,pd)
+			else if(sboundarymoment.x == true)this.updatepval(sboundarymoment.x,pd)
+			else if(sboundarymoment.y == true)this.updatepval(sboundarymoment.y,pd)
+			else this.updatepval(false,pd)
+			// this.updatepval(sboundarymoment.y,pd)
 			ctx.drawImage(
 				this.image,
 				xval*15,
 				this.frames.val*22,
 				this.frames.xsize,this.frames.ysize,
-				(this.position.x-(playerdata.x-(Math.floor(480/2)))+1)+this.ox,(this.position.y-(playerdata.y-(Math.floor(320/2)))-5)+this.oy,
+				(this.position.x-(pd.x-(Math.floor(wx/2)))+1)+this.ox,(this.position.y-(pd.y-(Math.floor(wy/2)))-5)+this.oy,
 				this.frames.xsize,this.frames.ysize
 				)
 			ctx.fillStyle = 'black';
 			ctx.font = '10px Arial';
 			ctx.textAlign = 'center';
-			ctx.fillText(`${this.name}`, this.position.x-(playerdata.x-(Math.floor(480/2)))+8+this.ox,this.position.y-(playerdata.y-(Math.floor(320/2)))-5+this.frames.ysize+8+this.oy);
+
+			// if (this.name == chatmsg.split(":")[0]){
+				// ctx.fillText(`${chatmsg.split(":")[1]}`, this.position.x+5+this.ox,this.position.y+-4+this.oy);
+
+
+			sboundary_moment(false)
+			// }
+			ctx.fillText(`${this.name}`, this.position.x-(pd.x-(Math.floor(wx/2)))+8+this.ox,this.position.y-(pd.y-(Math.floor(wy/2)))-5+this.frames.ysize+8+this.oy);
 			}
 			// console.log("drawing..")
 			// if(!this.moving)return
@@ -152,12 +211,13 @@ updatepval(con){
 
 const player = new Sprite({
 	position:{
-		x:(Math.floor((480/16)/2)*16)+1,
-		y:(Math.floor((320/16)/2)*16)-5
+		x:(Math.floor((wx/16)/2)*16)+1,
+		y:(Math.floor((wy/16)/2)*16)-5
 	},
 	type:"player",
 	name: playerName,
 	image:playerimg,
+	motion:"",
 	frames:{
 		max:5,
 		xsize:15,
@@ -171,10 +231,10 @@ function render() {
   	function run(timestamp) {
     	if (true) {
 			let currentTime = Date.now();
-			// console.log(fps)
+			
 			let deltaTime = currentTime - lastTime;
 			lastTime = currentTime;
-			// Update frame count and time
+			
 			frameCount++;
 			if (currentTime - lastFpsUpdate > fpsInterval) {
 			  fps = Math.round((frameCount * 1000) / (currentTime - lastFpsUpdate));
@@ -184,11 +244,12 @@ function render() {
       		if (playerdata != undefined){
 			  	animation = [0,1,2]
 			  	elapsed = 0
-				// player update
+				
 
 				function playerupdate(player) {
-					const x = Math.floor((480/16)/2)*16; 
-					const y = Math.floor((320/16)/2)*16; 
+				  		
+					const x = Math.floor((wx/16)/2)*16; 
+					const y = Math.floor((wy/16)/2)*16; 
  
 					playermoveimg ={
 
@@ -214,9 +275,9 @@ function render() {
 					     x+1, y-5,     
 					     15, 22    
 					   );
-					   // frames++
+					   
 					   console.log(animation[frames])
-					   // elapsed
+					   
 					   if (frames>2 ){
 					   	frames = 0
 
@@ -231,49 +292,88 @@ function render() {
 					  ctx.textAlign = 'left';
 					  ctx.fillText(`FPS: ${fps}`, 10, 20);
 					}
-			    function loadmap() {
+			 function render_battle(){
+			 	const battle_bg = new Image();
+			 	battle_bg.src = './battle-arenas/grass.png'; 
+			 	battle_bg.onload = () => {
+			    		ctx.drawImage(
+			    	    	battle_bg, 
+				    	    0,0, 
+				    	    battle_bg.width,battle_bg.height ,
+				    	    0, 0, 
+				    	    canvas.width, canvas.height- (battle_bg.height*.80)
+			    	    );
+			    	}
+			   // console.log(battle_bg.height*.80)
+			 	const overlay_message = new Image();
+			 	overlay_message.src = './battle/overlay_message.png'; 
+				overlay_message.onload = () => {
+			    		ctx.drawImage(
+			    	    	overlay_message, 
+				    	    0,0, 
+				    	    overlay_message.width,overlay_message.height ,
+				    	    0, canvas.height- (battle_bg.height*.80), 
+				    	    canvas.width, canvas.height- (canvas.height- (battle_bg.height*.80))
+			    	    );
+			    	}
+
+			 }
+
+			 function loadmap() {
+
+
+
+
+
 			    	const mapImage = new Image();
 			    	mapImage.src = '/map'; 
 			    	resx = mapImage.width
 			    	resy = mapImage.height
-			    	lx= Math.floor((playerdata.x/16)-Math.floor((480/16)/2))*16
-			    	ly=  Math.floor((playerdata.y/16)-Math.floor((320/16)/2))*16
+			    	lx= ((playerdata.x/16)-(wx/16)/2)*16
+			    	ly= ((playerdata.y/16)-(wy/16)/2)*16
 			    	if (lx<0){
 
 			    		boundarymoment = true
-			    		sboundarymoment = true
+
+			    		sboundarymoment.x = true
 
 			    		lx=0
 
 			    	}
 			    	if(ly<0){
 			    		boundarymoment = true
-			    		sboundarymoment = true
+			    		sboundarymoment.y = true
 
 			    		// console.log(ly)
 			    		ly=0
 			    	}
 
-			    	if(lx>(mapImage.width-480)){
+			    	if(lx>(mapImage.width-wx)){
 			    		boundarymoment = true
-			    		sboundarymoment = true
+			    		// sboundary_moment(true)
+			    		sboundarymoment.x = true
 
-			    		lx=(mapImage.width-480)
+			    		lx=(mapImage.width-wx)
 			    		// console.log(lx)
 			    	}
-			    	if(ly>((mapImage.height-320))){
+			    	if(ly>((mapImage.height-wy))){
 			    		boundarymoment = true
-			    		sboundarymoment = true
 
-			    		ly=(mapImage.height-320)
+			    		sboundarymoment.y = true
+
+			    		ly=(mapImage.height-wy)
 			    		// console.log(ly)
 			    	}
 			    	// else{console.log(ly,lx,mapImage.width,mapImage.height)}
+
+
+
+
 			    	mapImage.onload = () => {
 			    		ctx.drawImage(
 			    	    	mapImage, 
 				    	    lx,ly, 
-				    	    480,320,
+				    	    wx,wy,
 				    	    0, 0, 
 				    	    canvas.width, canvas.height
 			    	    );
@@ -284,30 +384,69 @@ function render() {
 				    	player.draw()
 				    	if(Object.keys(players)[0])
 				    		for (x of Object.keys(players)){
-				    			if ((playerdata.x-(Math.floor(480/2))<= players[x].position.x) &&(playerdata.y-(Math.floor(480/2))<= players[x].position.y)){
-				    				// console.log(players[x].position["x"])
-				    				// console.log(players[x].position["y"])
-				    				// players[x].position["x"] =players[x].position["x"]- (Math.floor(480/2))
-				    			// players[x].position["y"] =players[x].position["y"]- (Math.floor(320/2)
+				    			if ((playerdata.x-(Math.floor(wx/2))<= players[x].position.x) &&(playerdata.y-(Math.floor(wx/2))<= players[x].position.y)){
+				    				
+				    				
+				    				
+				    			
 				    				players[x].draw()	
 				    			}
 				    		}
 				    	else{
-				    	// console.log(Object.keys(players).length)
-				    	}//players[Object.keys(players)[0]].draw()	
-				    		// console.log(Math.floor((playerdata.x/16)-Math.floor((480/16)/2))*16, Math.floor((playerdata.y/16)-Math.floor((320/16)/2))*16 )
-				    	//}
+				    	
+				    	}
+				    		
+				    	
 				    
-				    			// playerupdate(playerdata)
+				    			
 
 
 				    }
 				    catch(e){console.log(e)}
-				    };
-			    loadmap()
+				  };
+      	now = Date.now();
+		    delta = now - then;
+
+
+
+				  if (battle == true){
+
+
+				  		if (_battle == 0){
+
+						  	gsap.to('#gameOverlay',{
+						  		opacity:1,
+						  		repeat:3,
+						  		yoyo:true,
+						  		onComplete:function(){
+									  console.log("idknotme");
+									  started = true
+									}
+
+						  	})
+
+						  	_battle+=1
+				  		}
+				  	if (started ==true){
+								render_battle()
+
+				  	}
+				  	else {
+				  		loadmap()
+				  		// console.log(started)
+				  	}
+					//	console.log("hi")
+				  	// return
+				  }
+				  else{
+
+				  
+				  	loadmap()
+				  }
 			    renderFPS()
 			}
       	requestAnimationFrame(run);
+
     	}
   	}
   	
@@ -324,6 +463,7 @@ socket.on('playerupdate', (splayer) => {
 	    players[splayer.player.id].position.y = splayer.player.y
 	    players[splayer.player.id].motion = splayer.player.motion
 	    players[splayer.player.id].frames.val = splayer.player.val
+	    players[splayer.player.id].msg = splayer.player.msg
 	    players[splayer.player.id].name = splayer.player.name
 
         

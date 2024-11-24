@@ -3,66 +3,124 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Canvas Animation with Sprites</title>
+  <title>Pokémon Search: Emerald Details</title>
   <style>
-    canvas {
-      border: 1px solid black;
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #f0f0f0;
+    }
+    img {
+      border: 2px solid black;
+      background-color: white;
+      margin: 10px;
+    }
+    #sprites {
+      display: flex;
+      justify-content: space-around;
+    }
+    .details {
+      margin-top: 20px;
+      text-align: left;
+    }
+    h2, h3 {
+      margin: 10px 0;
     }
   </style>
 </head>
 <body>
-  <canvas id="gameCanvas" width="256" height="256"></canvas>
-  <script>const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+  <h1>Pokémon Sprite Search</h1>
+  
+  <input type="text" id="pokemon-input" placeholder="Enter Pokémon name" />
+  <input type="number" id="level-input" placeholder="Enter Level" min="1" max="100" value="50" />
+  <button id="search-button">Search</button>
 
-const spriteSheet = new Image();
-spriteSheet.src = 'C:/Users/User/Desktop/0-0/pokemon/public/img/player.png'; // Replace with your sprite sheet path
+  <div id="sprites">
+    <div>
+      <h2>Emerald</h2>
+      <img id="emerald-sprite" src="" alt="Emerald Sprite">
+    </div>
+  </div>
 
-// Sprite sheet configuration
-const SPRITE_WIDTH = 15;   // Width of each frame
-const SPRITE_HEIGHT = 22;  // Height of each frame
-const SPRITE_COLUMNS = 6;  // Number of frames in a row on the sprite sheet
+  <div class="details">
+    <h3>Base Stats at Level <span id="level-display">50</span></h3>
+    <ul id="base-stats"></ul>
 
-let currentFrame = 0;  // Current frame index
-let frameCount = SPRITE_COLUMNS;  // Total number of frames in the sprite sheet row
-let frameX = 30; // X position on the sprite sheet
-let frameY = 0; // Y position on the sprite sheet (if using multiple rows)
+    <h3>Moves</h3>
+    <ul id="moves-list"></ul>
+  </div>
 
-// Animation speed control
-let fps = 10; // Frames per second
-let frameInterval = 1000 / fps; // Time between frames in milliseconds
-let lastFrameTime = 0; // Time of the last frame update
+  <script>
+    function calculateStat(base_stat, level, isHP) {
+      const iv = 31;  // Max IV for simplicity
+      const ev = 0;   // Assuming no EVs for simplicity
 
-// Animation loop
-function gameLoop(timestamp) {
-  if (timestamp - lastFrameTime > frameInterval) {
-    lastFrameTime = timestamp;
+      if (isHP) {
+        return Math.floor(((2 * base_stat + iv + Math.floor(ev / 4)) * level) / 100) + level + 10;
+      } else {
+        return Math.floor(((2 * base_stat + iv + Math.floor(ev / 4)) * level) / 100) + 5;
+      }
+    }
 
-    // Update frame index
-    currentFrame = (currentFrame + 1) % frameCount;
-    frameY = currentFrame * SPRITE_HEIGHT;
+    document.getElementById('search-button').addEventListener('click', function() {
+      const pokemonName = document.getElementById('pokemon-input').value.toLowerCase();
+      const level = parseInt(document.getElementById('level-input').value);
 
-    // Clear the canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (pokemonName && level) {
+        // Fetch Pokémon data from the PokeAPI
+        fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonName}`)
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Pokémon not found');
+            }
+            return response.json();
+          })
+          .then(data => {
+            // Get the Emerald sprite
+            const emeraldSprite = data.sprites.back_default;
+            document.getElementById('emerald-sprite').src = emeraldSprite || 'https://via.placeholder.com/100?text=No+Sprite';
 
-    // Draw the current frame
-    ctx.drawImage(
-      spriteSheet,
-      frameX, frameY,
-      SPRITE_WIDTH, SPRITE_HEIGHT, // Source coordinates on the sprite sheet
-      96, 96,
-      SPRITE_WIDTH, SPRITE_HEIGHT          // Destination coordinates on the canvas
-    );
-  }
+            // Clear the previous stats and moves
+            document.getElementById('base-stats').innerHTML = '';
+            document.getElementById('moves-list').innerHTML = '';
+            document.getElementById('level-display').textContent = level;
 
-  // Request the next frame
-  requestAnimationFrame(gameLoop);
-}
+            // Display base stats at the given level
+            const stats = data.stats;
+            stats.forEach(stat => {
+              const isHP = stat.stat.name === 'hp';
+              const calculatedStat = calculateStat(stat.base_stat, level, isHP);
+              const statElement = document.createElement('li');
+              statElement.textContent = `${stat.stat.name.toUpperCase()}: ${calculatedStat}`;
+              document.getElementById('base-stats').appendChild(statElement);
+            });
 
-// Start the game loop once the sprite sheet is loaded
-spriteSheet.onload = () => {
-  requestAnimationFrame(gameLoop);
-};
-</script>
+            // Display moves with level learned
+            const moves = data.moves;
+            moves.forEach(move => {
+              const levelDetails = move.version_group_details.find(detail => detail.version_group.name === 'emerald');
+
+              if (levelDetails && levelDetails.move_learn_method.name === 'level-up') {
+                const moveElement = document.createElement('li');
+                moveElement.textContent = `${move.move.name} (Level ${levelDetails.level_learned_at})`;
+                document.getElementById('moves-list').appendChild(moveElement);
+              }
+            });
+          })
+          .catch(error => {
+            alert('Error: ' + error.message);
+            document.getElementById('emerald-sprite').src = '';
+            document.getElementById('base-stats').innerHTML = '';
+            document.getElementById('moves-list').innerHTML = '';
+          });
+      } else {
+        alert('Please enter a Pokémon name and level!');
+      }
+    });
+  </script>
 </body>
 </html>
