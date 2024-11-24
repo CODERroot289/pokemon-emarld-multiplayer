@@ -107,6 +107,7 @@ function updatepos(){
         // // console.log(includes,tile,collision)
         // if (includes)return
         // playerdata.x-=16
+
         move([-1,0])
         
         player.motion = "westsprinting"
@@ -355,27 +356,37 @@ window.addEventListener('message', function(event) {
     // }
     // catch{}
     switch (event.data.key) {
-        case "ArrowLeft":  
- // // frames++
- //            tile =[playerdata.x-16,playerdata.y]
- //            includes = collision.some(a => tile.every((v, i) => v === a[i]));
- //            // console.log(includes,tile,collision)
- //            if (includes)return
- //            playerdata.x-=16
-            
- //            player.motion = "westsprinting"
- //            playerdata.motion = "westsprinting"
-            // socket.send(playerdata);
-            Object.keys(movement).forEach(v => movement[v] = false)
-
+        case "ArrowLeft":
+            lastkey = "a"
             movement.left = true
             player.motion = "weststanding"
             playerdata.motion = "weststanding"
             player.moving =true
             playerdata.moving = true
+ //            lastkey = "a"
+ //            move([-1,0])  
+ // // // frames++
+ // //            tile =[playerdata.x-16,playerdata.y]
+ // //            includes = collision.some(a => tile.every((v, i) => v === a[i]));
+ // //            // console.log(includes,tile,collision)
+ // //            if (includes)return
+ // //            playerdata.x-=16
+            
+ // //            player.motion = "westsprinting"
+ // //            playerdata.motion = "westsprinting"
+ //            // socket.send(playerdata);
+ //            Object.keys(movement).forEach(v => movement[v] = false)
+
+ //            movement.left = true
+ //            player.motion = "weststanding"
+ //            playerdata.motion = "weststanding"
+ //            player.moving =true
+ //            playerdata.moving = true
 
             break;
         case "ArrowRight":
+            lastkey = "d"
+            
             Object.keys(movement).forEach(v => movement[v] = false)
             movement.right = true
             player.motion = "eaststanding"
@@ -383,7 +394,9 @@ window.addEventListener('message', function(event) {
             player.moving =true
             playerdata.moving = true
             break;
-        case "ArrowUp": 
+        case "ArrowUp":
+            lastkey = "w"
+            
             Object.keys(movement).forEach(v => movement[v] = false) 
      // frames++
             movement.up = true
@@ -393,6 +406,8 @@ window.addEventListener('message', function(event) {
             playerdata.moving = true
             break;
         case "ArrowDown":
+            lastkey = "s"
+            
             Object.keys(movement).forEach(v => movement[v] = false)
             player.motion = "southstanding"
             playerdata.motion = "southstanding"
