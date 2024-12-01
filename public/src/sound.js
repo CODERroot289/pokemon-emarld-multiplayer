@@ -15,6 +15,7 @@ function onFirstInteraction() {
             .then(data => {
                 audioPlayer.src = data.file;
                 audioPlayer.play();
+                audioPlayer.volume = 0.2
             })
             .catch(error => console.error('Error fetching random music:', error));
     };
