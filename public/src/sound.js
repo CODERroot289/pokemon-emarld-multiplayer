@@ -20,6 +20,7 @@ function onFirstInteraction() {
     };
     playRandomMusic();
     stopdetector = true
+    audioPlayer.addEventListener('ended', playRandomMusic);
     }
     catch {
 
@@ -30,7 +31,6 @@ function onFirstInteraction() {
 
 
     // Fetch and play the next track when the current one ends
-    audioPlayer.addEventListener('ended', playRandomMusic);
 }
 
 const interactionEvents = ['click', 'keypress', 'mousemove', 'touchstart'];
