@@ -125,6 +125,7 @@ class Sprite{
 			}
 		if (this.type == "splayer"){
 			let xval = 0
+			if (this.motion == undefined)this.motion = "north"
 			if (this.motion.startsWith("south")){
 				xval = 0
 			}

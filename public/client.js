@@ -20,9 +20,7 @@ if (playerName) {
     if (wordCount > 12) {
         alert(`Your input exceeds the word limit! You entered ${wordCount} words. Please try again.`);
         location.reload()
-    } else {
-        alert(`Your input is accepted: "${playerName}"`);
-    }
+    } 
 }
 socket.emit('setName', playerName);
 const playerimg = new Image();
