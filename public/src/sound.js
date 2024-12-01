@@ -1,4 +1,5 @@
 
+stopdetector = false
 
 function onFirstInteraction() {
     console.log('First interaction detected!');
@@ -17,18 +18,23 @@ function onFirstInteraction() {
             })
             .catch(error => console.error('Error fetching random music:', error));
     };
+    playRandomMusic();
+    stopdetector = true
     }
-    catch detectFirstInteraction()
+    catch {
+
+    stopdetector = false
+    }
 
     // Play random music on page load
 
-    playRandomMusic();
 
     // Fetch and play the next track when the current one ends
     audioPlayer.addEventListener('ended', playRandomMusic);
 }
 
 const interactionEvents = ['click', 'keypress', 'mousemove', 'touchstart'];
+
 
 function detectFirstInteraction() {
 
@@ -46,5 +52,16 @@ function detectFirstInteraction() {
         document.addEventListener(event, handleInteraction, { once: true });
     });
 }
+stopdetector = false
 
-detectFirstInteraction();
+
+async function slowInfiniteLoop() {
+
+    while (!stopdetector) {
+
+        detectFirstInteraction();
+        await new Promise(resolve => setTimeout(resolve, 1000)); // Delay of 1 second
+    }
+    console.log('Loop stopped!');
+}
+slowInfiniteLoop();
