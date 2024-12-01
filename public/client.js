@@ -8,6 +8,22 @@ const ctx = canvas.getContext('2d');
 // data = {}
 let playerdata
 const playerName = prompt("Please enter your name", "");
+
+
+
+
+// let playerName = prompt("Please enter your name:");
+
+if (playerName) {
+    const wordCount = playerName.length;
+    console.log(wordCount)
+    if (wordCount > 12) {
+        alert(`Your input exceeds the word limit! You entered ${wordCount} words. Please try again.`);
+        location.reload()
+    } else {
+        alert(`Your input is accepted: "${playerName}"`);
+    }
+}
 socket.emit('setName', playerName);
 const playerimg = new Image();
 playerimg.src = './img/player-.png';
