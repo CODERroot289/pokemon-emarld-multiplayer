@@ -20,7 +20,7 @@ function onFirstInteraction() {
     };
     playRandomMusic();
     stopdetector = true
-    audioPlayer.addEventListener('ended', playRandomMusic);
+    audioPlayer.addEventListener('ended', playRandomMusic); 
     }
     catch {
 
