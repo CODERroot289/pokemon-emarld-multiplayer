@@ -2,17 +2,25 @@
 
 function onFirstInteraction() {
     console.log('First interaction detected!');
-    
-    fetch('/random-music')
-        .then(response => response.json())
-        .then(data => {
-            const audioPlayer = document.getElementById('audioPlayer');
-            audioPlayer.src = data.file;
-            audioPlayer.play();
-        })
-        .catch(error => {
-            console.error('Error fetching random music:', error);
-        });
+
+    const audioPlayer = document.getElementById('audioPlayer');
+
+    // Function to fetch and play a random MP3 file
+    const playRandomMusic = () => {
+        fetch('/random-music')
+            .then(response => response.json())
+            .then(data => {
+                audioPlayer.src = data.file;
+                audioPlayer.play();
+            })
+            .catch(error => console.error('Error fetching random music:', error));
+    };
+
+    // Play random music on page load
+    playRandomMusic();
+
+    // Fetch and play the next track when the current one ends
+    audioPlayer.addEventListener('ended', playRandomMusic);
 }
 
 const interactionEvents = ['click', 'keypress', 'mousemove', 'touchstart'];
