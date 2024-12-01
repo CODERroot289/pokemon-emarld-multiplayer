@@ -306,7 +306,7 @@ function render() {
 			    	}
 			   // console.log(battle_bg.height*.80)
 			 	const overlay_message = new Image();
-			 	overlay_message.src = './battle/overlay_message.png'; 
+			 	overlay_message.src = './Battle/overlay_message.png'; 
 				overlay_message.onload = () => {
 			    		ctx.drawImage(
 			    	    	overlay_message, 
