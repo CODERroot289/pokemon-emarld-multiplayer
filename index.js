@@ -3,7 +3,7 @@ const path = require('path');
 const app = express();
 const http = require('http').createServer(app);
 const io = require('socket.io')(http);
-
+const fs = require('fs');
 const PORT = process.env.PORT || 3000;
 
 
@@ -11,6 +11,20 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 
 const players = [];
+app.get('/random-music', (req, res) => {
+    const musicDir = path.join(__dirname, 'public','sounds','music');
+    fs.readdir(musicDir, (err, files) => {
+        if (err) {
+            return res.status(500).send('Error reading music directory');
+        }
+        const mp3Files = files.filter(file => file.endsWith('.mp3'));
+        if (mp3Files.length === 0) {
+            return res.status(404).send('No MP3 files found');
+        }
+        const randomFile = mp3Files[Math.floor(Math.random() * mp3Files.length)];
+        res.json({ file: `/sounds/music/${randomFile}` });
+    });
+});
 
 
 function generateRandomCoordinates() {
