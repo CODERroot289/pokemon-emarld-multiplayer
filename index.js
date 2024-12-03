@@ -64,7 +64,7 @@ io.on('connection', (socket) => {
 
   })
   socket.on('setName', (name) => {
-    const position = { x: 304, y: 320 }
+    const position = { x: 2496, y: 4048 }
 
     const player = { id: socket.id, name, x: position.x, y: position.y ,motion:"northstanding"}; 
     players.push(player);
@@ -98,7 +98,7 @@ io.on('connection', (socket) => {
 
 
 app.get('/map', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', '0-1-SLATEPORT CITY.png'));
+  res.sendFile(path.join(__dirname, 'public', 'pokemon.png'));
 });
 
 http.listen(PORT, () => {
