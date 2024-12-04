@@ -64,7 +64,7 @@ io.on('connection', (socket) => {
 
   })
   socket.on('setName', (name) => {
-    const position = { x: 2496, y: 4048 }
+    const position = { x: 2160, y: 4000 }
 
     const player = { id: socket.id, name, x: position.x, y: position.y ,motion:"northstanding"}; 
     players.push(player);
