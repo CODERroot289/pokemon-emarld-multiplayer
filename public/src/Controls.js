@@ -65,6 +65,9 @@ function updatepos(){
       battle_initiation = tile_detect(battle_zone)
       // if(battle_St)battle = true
       function move(changepos){
+        boundary = tile_detect(collision)
+        if(boundary)return
+
         let i = 0
         let walkdelay
         walkdelay = setInterval(() => {
@@ -150,6 +153,7 @@ function updatepos(){
         }
 
       if (movement.right == true  && lastkey == "d"){
+        // console.log("s")
         // frames++
 
         // tile =[playerdata.x+16,playerdata.y]
@@ -164,6 +168,14 @@ function updatepos(){
         
         // socket.send(playerdata);
         }
+      // Object.keys(movement).forEach(function (i){
+
+      //       m = {"right":"a","left":"d", "down":"s","up":"w"}
+      //       if (lastkey !== m[i]){
+      //           movement[i] = false
+      //           console.log(lastkey m[i])
+      //       }
+      // } )
 
       }
 
@@ -184,7 +196,9 @@ setTimeout(updatepos, 1000);
 window.addEventListener('keydown', function(e) {
     
     switch (e.keyCode) {
-        case 37 :  
+        case 37 :
+
+            Object.keys(movement).forEach(v => movement[v] = false)
             // console.log(playerdata.x-16)
             // io.emit('posupdate', playerdata.x+16 )
            // const data = JSON.stringify({ x, y });
@@ -197,6 +211,7 @@ window.addEventListener('keydown', function(e) {
 
             break;
         case 39:
+            Object.keys(movement).forEach(v => movement[v] = false)
             // console.log(playerdata.x)
             lastkey = "d"
             movement.right = true
@@ -207,7 +222,8 @@ window.addEventListener('keydown', function(e) {
             // socket.send(playerdata);
 
             break;
-        case 38 :  
+        case 38 :
+        Object.keys(movement).forEach(v => movement[v] = false)  
             // console.log(playerdata.x)
             lastkey = "w"
             movement.up = true
@@ -221,6 +237,7 @@ window.addEventListener('keydown', function(e) {
             // socket.send(playerdata);
             break;
         case 40:
+            Object.keys(movement).forEach(v => movement[v] = false)
             // console.log(playerdata.x)
             lastkey = "s"
             player.motion = "southstanding"
@@ -234,7 +251,8 @@ window.addEventListener('keydown', function(e) {
             break;
         }
     switch (e.key) {
-        case "a" :  
+        case "a" :
+        Object.keys(movement).forEach(v => movement[v] = false)  
             // console.log(playerdata.x-16)
             // io.emit('posupdate', playerdata.x+16 )
            // const data = JSON.stringify({ x, y });
@@ -247,6 +265,7 @@ window.addEventListener('keydown', function(e) {
 
             break;
         case "d":
+            Object.keys(movement).forEach(v => movement[v] = false)
             // console.log(playerdata.x)
             lastkey = "d"
             movement.right = true
@@ -257,7 +276,8 @@ window.addEventListener('keydown', function(e) {
             // socket.send(playerdata);
 
             break;
-        case "w" :  
+        case "w" :
+        Object.keys(movement).forEach(v => movement[v] = false)  
             // console.log(playerdata.x)
             movement.up = true
             lastkey = "w"
@@ -271,6 +291,7 @@ window.addEventListener('keydown', function(e) {
             // socket.send(playerdata);
             break;
         case "s":
+            Object.keys(movement).forEach(v => movement[v] = false)
             // console.log(playerdata.x)
             lastkey = "s"
             player.motion = "southstanding"
