@@ -363,6 +363,7 @@ function render() {
 						  		opacity:1,
 						  		repeat:3,
 						  		yoyo:true,
+						  		duration:.39,
 						  		onComplete:function(){
 									  console.log("idknotme");
 									  started = true
