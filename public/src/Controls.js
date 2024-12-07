@@ -14,13 +14,18 @@ function updatepos(){
       if (targetdif == 0){
         // _battle = 0
 
+    if ((Math.floor(Math.random() * 11)) == 10){
       if (battle_initiation){
         battle= true
+        socket.emit('gamereq', ["wild",playerdata.id]);
+        battle_initiation =false
+
         // _battle = 0
         // console.log("s")
         return
 
-    }
+       }
+   }
       // console.log(`coord: ${playerdata.x},${playerdata.y}`);
       if(player.moving){
             socket.emit('players_data', playerdata);
@@ -65,6 +70,7 @@ function updatepos(){
       battle_initiation = tile_detect(battle_zone)
       // if(battle_St)battle = true
       function move(changepos){
+        if (battle== true)return  
         boundary = tile_detect(collision)
         if(boundary)return
 
@@ -194,7 +200,7 @@ setTimeout(updatepos, 1000);
 
 
 window.addEventListener('keydown', function(e) {
-    
+    if (battle== true)return  
     switch (e.keyCode) {
         case 37 :
 

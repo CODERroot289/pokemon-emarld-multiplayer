@@ -91,6 +91,8 @@ gameState.players.forEach(player => {
       playerdata.val = 0
       playerdata.name = playerName
       playerdata.msg = chatmsg
+
+
       // render()
     }
     // console.log(`Player: ${player.name}, X: ${player.x}, Y: ${player.y}`);

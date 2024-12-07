@@ -8,6 +8,8 @@ resx = 0
 resy = 0
 
 
+const mapImage = new Image();
+mapImage.src = '/map'; 
 
 boundarymoment =false
 const wx = 480
@@ -233,6 +235,8 @@ const player = new Sprite({
 
 function render() {
   	function run(timestamp) {
+
+
     	if (true) {
 			let currentTime = Date.now();
 			
@@ -250,45 +254,45 @@ function render() {
 			  	elapsed = 0
 				
 
-				function playerupdate(player) {
+				// function playerupdate(player) {
 				  		
-					const x = Math.floor((wx/16)/2)*16; 
-					const y = Math.floor((wy/16)/2)*16; 
+				// 	const x = Math.floor((wx/16)/2)*16; 
+				// 	const y = Math.floor((wy/16)/2)*16; 
  
-					playermoveimg ={
+				// 	playermoveimg ={
 
-								"southstanding":[0,0],
-								"weststanding":[30,0],
-								"eaststanding":[45,0],
-								"northstanding":[15,0],
+				// 				"southstanding":[0,0],
+				// 				"weststanding":[30,0],
+				// 				"eaststanding":[45,0],
+				// 				"northstanding":[15,0],
 
-								"southsprinting":[0,22],
-								"northsprinting":[15,22],
-								"westsprinting":[30,22],
-								"eastsprinting":[45,22]
+				// 				"southsprinting":[0,22],
+				// 				"northsprinting":[15,22],
+				// 				"westsprinting":[30,22],
+				// 				"eastsprinting":[45,22]
 
-								} 
+				// 				} 
 
-					coordimg = playermoveimg[player.motion]
-					playerimg.onload = () => {
+				// 	coordimg = playermoveimg[player.motion]
+				// 	playerimg.onload = () => {
 					   
-					   ctx.drawImage(
-					     playerimg, 
-					     0+coordimg[0], 0+(coordimg[1]*frames),   
-					     15, 22,   
-					     x+1, y-5,     
-					     15, 22    
-					   );
+				// 	   ctx.drawImage(
+				// 	     playerimg, 
+				// 	     0+coordimg[0], 0+(coordimg[1]*frames),   
+				// 	     15, 22,   
+				// 	     x+1, y-5,     
+				// 	     15, 22    
+				// 	   );
 					   
-					   console.log(animation[frames])
+				// 	   console.log(animation[frames])
 					   
-					   if (frames>2 ){
-					   	frames = 0
+				// 	   if (frames>2 ){
+				// 	   	frames = 0
 
-					   }
-					   else frames++
-					 };	
-				}
+				// 	   }
+				// 	   else frames++
+				// 	 };	
+				// }
 				
 				function renderFPS() {
 					  ctx.fillStyle = 'black';
@@ -296,41 +300,13 @@ function render() {
 					  ctx.textAlign = 'left';
 					  ctx.fillText(`FPS: ${fps}`, 10, 20);
 					}
-			 function render_battle(){
-			 	const battle_bg = new Image();
-			 	battle_bg.src = './battle-arenas/grass.png'; 
-			 	battle_bg.onload = () => {
-			    		ctx.drawImage(
-			    	    	battle_bg, 
-				    	    0,0, 
-				    	    battle_bg.width,battle_bg.height ,
-				    	    0, 0, 
-				    	    canvas.width, canvas.height- (battle_bg.height*.80)
-			    	    );
-			    	}
-			   
-			 	const overlay_message = new Image();
-			 	overlay_message.src = './Battle/overlay_message.png'; 
-				overlay_message.onload = () => {
-			    		ctx.drawImage(
-			    	    	overlay_message, 
-				    	    0,0, 
-				    	    overlay_message.width,overlay_message.height ,
-				    	    0, canvas.height- (battle_bg.height*.80), 
-				    	    canvas.width, canvas.height- (canvas.height- (battle_bg.height*.80))
-			    	    );
-			    	}
-
-			 }
+			 
 
 			 function loadmap() {
+			 			ctx.clearRect(0, 0, canvas.width, canvas.height);
 
 
 
-
-
-			    	const mapImage = new Image();
-			    	mapImage.src = '/map'; 
 			    	resx = mapImage.width
 			    	resy = mapImage.height
 			    	lx= ((playerdata.x/16)-(wx/16)/2)*16
@@ -339,15 +315,14 @@ function render() {
 
 
 
-			    	mapImage.onload = () => {
-			    		ctx.drawImage(
+
+			    	ctx.drawImage(
 			    	    	mapImage, 
 				    	    lx,ly, 
 				    	    wx,wy,
 				    	    0, 0, 
 				    	    canvas.width, canvas.height
-			    	    );
-			    	}
+			    	 );
 
 			    	try{
 			    		player.type= "player"
@@ -398,11 +373,13 @@ function render() {
 						  	_battle+=1
 				  		}
 				  	if (started ==true){
-								render_battle()
+								 render_battle()
 
 				  	}
 				  	else {
-				  		loadmap()
+				  		// ctx.clearRect(0, 0, canvas.width, canvas.height);
+							// 	render_battle()
+				  		 loadmap()
 				  		
 				  	}
 					//	console.log("hi")
@@ -410,8 +387,11 @@ function render() {
 				  }
 				  else{
 
-				  
-				  	loadmap()
+				  	  // ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+			
+						// await	render_battle()
+				  	 loadmap()
 				  }
 			    renderFPS()
 			}

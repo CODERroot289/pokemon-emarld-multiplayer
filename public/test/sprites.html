@@ -66,12 +66,14 @@
       }
     }
 
+      let pokemonData = {}
     document.getElementById('search-button').addEventListener('click', function() {
       const pokemonName = document.getElementById('pokemon-input').value.toLowerCase();
       const level = parseInt(document.getElementById('level-input').value);
-
       if (pokemonName && level) {
         // Fetch Pokémon data from the PokeAPI
+        pokemonData["level"] = `${level}`
+        pokemonData["attacks"] = []
         fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonName}`)
           .then(response => {
             if (!response.ok) {
@@ -81,7 +83,10 @@
           })
           .then(data => {
             // Get the Emerald sprite
-            const emeraldSprite = data.sprites.back_default;
+            // console.log()
+            pokemonData["Pokemon"] = `${data.name}`
+            const emeraldSprite = data.sprites.front_default;
+            pokemonData["img"] = emeraldSprite || 'https://via.placeholder.com/100?text=No+Sprite';
             document.getElementById('emerald-sprite').src = emeraldSprite || 'https://via.placeholder.com/100?text=No+Sprite';
 
             // Clear the previous stats and moves
@@ -97,6 +102,7 @@
               const statElement = document.createElement('li');
               statElement.textContent = `${stat.stat.name.toUpperCase()}: ${calculatedStat}`;
               document.getElementById('base-stats').appendChild(statElement);
+              pokemonData[`${stat.stat.name.toUpperCase()}}`] = `${calculatedStat}`
             });
 
             // Display moves with level learned
