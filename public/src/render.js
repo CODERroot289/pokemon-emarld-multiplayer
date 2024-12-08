@@ -20,6 +20,7 @@ sboundarymoment ={
 }
 battle = false
 _battle = 0
+end_battle = true
 let started = false
 
 
@@ -356,34 +357,43 @@ function render() {
 
 				  if (battle == true){
 
+				  	async function animateTobattle(){
 
-				  		if (_battle == 0){
+								// console.log("idknotme",_battle);
+					  		if (_battle == 0){
 
-						  	gsap.to('#gameOverlay',{
-						  		opacity:1,
-						  		repeat:3,
-						  		yoyo:true,
-						  		duration:.39,
-						  		onComplete:function(){
-									  console.log("idknotme");
-									  started = true
-									}
+							  	gsap.to('#gameOverlay',{
+							  		opacity:1,
+							  		repeat:3,
+							  		yoyo:true,
+							  		duration:.39,
+							  		onComplete:function(){
+										  started = true
+										  // console.log("idknotme",started);
+										}
 
-						  	})
+							  	})
 
-						  	_battle+=1
+							  	_battle+=1
+					  		}
+				  	}
+				  		runbattle = async function() {
+				  			await animateTobattle()
+				  			if (started ==true ){
+							  	// console.log("idknotme",started,"s");
+									 render_battle()
+				  			}
 				  		}
-				  	if (started ==true){
-								 render_battle()
 
-				  	}
-				  	else {
-				  		// ctx.clearRect(0, 0, canvas.width, canvas.height);
-							// 	render_battle()
-				  		 loadmap()
+				  		runbattle()
+
+				  	// else {
+				  	// 	// ctx.clearRect(0, 0, canvas.width, canvas.height);
+						// console.log("hi")
+						// 	// 	render_battle()
+				  	// 	 loadmap()
 				  		
-				  	}
-					//	console.log("hi")
+				  	// }
 				  	
 				  }
 				  else{

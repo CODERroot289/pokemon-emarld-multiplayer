@@ -15,13 +15,15 @@ function updatepos(){
         // _battle = 0
 
     if ((Math.floor(Math.random() * 11)) == 10){
-      if (battle_initiation){
+      if (battle_initiation && end_battle){
+        end_battle = false
         battle= true
-        socket.emit('gamereq', ["wild",playerdata.id]);
         battle_initiation =false
+        _battle = 0
+        clearInterval(intervalId)
+        socket.emit('gamereq', ["wild",playerdata.id]);
 
-        // _battle = 0
-        // console.log("s")
+        console.log("s",playerdata.x,playerdata.y)
         return
 
        }
@@ -70,7 +72,7 @@ function updatepos(){
       battle_initiation = tile_detect(battle_zone)
       // if(battle_St)battle = true
       function move(changepos){
-        if (battle== true)return  
+        if (battle== true )return  
         boundary = tile_detect(collision)
         if(boundary)return
 
@@ -107,6 +109,7 @@ function updatepos(){
             i++
         // }
         }, 5);
+        
       }
 
       if (movement.left == true && lastkey == "a"){
@@ -118,6 +121,7 @@ function updatepos(){
         // playerdata.x-=16
 
         move([-1,0])
+        // if(battle= true)return
         
         player.motion = "westsprinting"
         playerdata.motion = "westsprinting"
@@ -135,6 +139,7 @@ function updatepos(){
         
         // playerdata.y-=16
         move([0,-1])
+        // if(battle= true)return
 
         player.motion = "northsprinting"
         playerdata.motion = "northsprinting"
@@ -151,7 +156,7 @@ function updatepos(){
         // if (includes)return
         // playerdata.y+=16
         move([0,1])
-        
+        // if(battle= true)return
         player.motion = "southsprinting"
         playerdata.motion = "southsprinting"
         // socket.send(playerdata);
@@ -166,10 +171,11 @@ function updatepos(){
         // includes = collision.some(a => tile.every((v, i) => v === a[i]));
         // // console.log(includes,tile,collision)
         // if (includes)return
+        move([1,0])
+        // if(battle= true)return
         player.motion = "eastsprinting"
         playerdata.motion = "eastsprinting"
         // playerdata.x+=16
-        move([1,0])
      
         
         // socket.send(playerdata);

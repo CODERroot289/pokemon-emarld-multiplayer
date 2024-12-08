@@ -2,6 +2,7 @@ let opponent_pokemon
 let opp_pokemon 
 let my_pokemon 
 let mypokemon 
+
 class Show_pokemon{
     constructor({position,image = "",name = "",insize={x:0,y:0}}){
         this.position = position
@@ -50,7 +51,6 @@ my_pokemon = new Show_pokemon({
 
 })
 
-
 const battle_bg = new Image();
 battle_bg.src = './battle-arenas/grass.png'; 
 function render_battle(){
@@ -75,15 +75,9 @@ function render_battle(){
     opp_pokemon.image =opponent_pokemon.img
     }
     opp_pokemon.draw()
+
     if (mypokemon){
 
-    setTimeout(function() {
-    battle = false
-    gamebox = document.getElementById("gamebox")
-    gamebox.style.display = "none"
-    started=false
-    _battle = 0
-    }, 7000);
     my_pokemon.image =mypokemon.img
     }
     my_pokemon.draw()
@@ -96,7 +90,6 @@ socket.on('gameData', (pokemonData) => {
     if (pokemonData["playerId"] == playerdata.id){
         if (pokemonData.con == "wild"){
 
-
         console.log(opponent_pokemon)
         opponent_pokemon = pokemonData
         socket.emit('gamereq', ["my",playerdata.id]);
@@ -104,6 +97,19 @@ socket.on('gameData', (pokemonData) => {
         if (pokemonData.con == "my"){
             console.log(mypokemon)
             mypokemon = pokemonData
+
+            setTimeout(function() {
+                battle = false
+                gamebox = document.getElementById("gamebox")
+                gamebox.style.display = "none"
+                started=false
+                end_battle=true
+                opponent_pokemon = {}
+
+                console.log(tc)
+                updatepos()
+            }, 7000);
+            
         }
     }
 
