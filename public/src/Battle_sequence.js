@@ -106,7 +106,7 @@ socket.on('gameData', (pokemonData) => {
                 end_battle=true
                 opponent_pokemon = {}
 
-                console.log(tc)
+
                 updatepos()
             }, 7000);
             
