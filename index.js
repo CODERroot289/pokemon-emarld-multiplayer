@@ -66,7 +66,7 @@ io.on('connection', (socket) => {
   socket.on('setName', (name) => {
     const position = { x: 2160, y: 4000 }
 
-    const player = { id: socket.id, name, x: position.x, y: position.y ,motion:"northstanding",pokemons:[{"pokemon":"rayquaza","level":10}]}; 
+    const player = { id: socket.id, name, x: position.x, y: position.y ,motion:"northstanding",map:"Map",pokemons:[{"pokemon":"rayquaza","level":10}]}; 
     players.push(player);
     console.log(`Player joined: ${name} at (${position.x}, ${position.y})`);
 
@@ -245,7 +245,28 @@ io.on('connection', (socket) => {
 
 
 app.get('/map', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'pokemon.png'));
+    // res.sendFile(path.join(__dirname, 'public',"Maps",'Map.png'));
+
+    const imageName = req.query.name; // Get the 'name' query parameter
+
+    if (!imageName) {
+        res.sendFile(path.join(__dirname, 'public',"Maps",'Map.png'));
+        return
+    }
+
+    // Construct the full path to the image
+    const imagePath = path.join(__dirname,'public',"Maps", imageName);
+    // console.log(imagePath)
+
+    // Check if the file exists and send it
+    res.sendFile(imagePath, (err) => {
+        if (err) {
+            res.status(404).send('Image not found');
+        }
+    });
+
+
+
 });
 
 http.listen(PORT, () => {

@@ -5,11 +5,14 @@ movement = {
     "right":false,
 }
 let battle_initiation = false 
+let tp_initiation = false 
 targetdif = 0
 let lastkey = ""
 // collision = [[304,288]]
-
+// tp = teleporters
+// console.log(tp)
 function updatepos(){
+
     const intervalId = setInterval(() => {
       if (targetdif == 0){
         // _battle = 0
@@ -27,6 +30,40 @@ function updatepos(){
         return
 
        }
+   }
+
+   if (tp_initiation){
+    // console.log("tp me")
+    tp_initiation = false
+    function getcoorfromname(name,map) {
+            for (u of teleporters[map]){
+                if (u.name == name){
+                    return  u.coord
+                }
+            }
+    }
+    for (x of teleporters[playerdata.map]){
+
+        if (JSON.stringify(x.coord) == JSON.stringify([playerdata.x,playerdata.y])){
+
+
+           coord = getcoorfromname(x.tp,x.map)
+           // m = x 
+           // console.log(coord)
+           // gsap.to('#gameOverlay',{
+           //      opacity:1,
+           //      repeat:1,
+           //      yoyo:true,
+           //      duration:.3,
+                // onComplete:async function(){
+            playerdata.map = x.map
+            playerdata.x = coord[0]
+            playerdata.y = coord[1]
+                    // }
+           // })
+            break
+        }
+    }
    }
       // console.log(`coord: ${playerdata.x},${playerdata.y}`);
       if(player.moving){
@@ -52,28 +89,35 @@ function updatepos(){
 
 
       function tile_detect(l){
+        try{
+              m = [movement.right,movement.left, movement.down,movement.up]
+              td = [[16,0],[-16,0],[0,16],[0,-16]]
+              for (i of m){
+                if (i == true){
+                    x = td[m.indexOf(i)]
+                    tile = [playerdata.x+x[0],playerdata.y+x[1]]
+                    boolean = l.some(a => tile.every((v, i) => v === a[i]));
+                    return boolean
 
-          m = [movement.right,movement.left, movement.down,movement.up]
-          td = [[16,0],[-16,0],[0,16],[0,-16]]
-          for (i of m){
-            if (i == true){
-                x = td[m.indexOf(i)]
-                tile = [playerdata.x+x[0],playerdata.y+x[1]]
-                boolean = l.some(a => tile.every((v, i) => v === a[i]));
-                return boolean
 
-
-            }
-          }
+                }
+              }
+          }catch{}
       }
 
-      boundary = tile_detect(collision)
+      tptiles = []
+      for(x of teleporters[playerdata.map]){
+          tptiles.push(x.coord)
+      }
+
+      boundary = tile_detect(collision[playerdata.map])
       if(boundary)return
       battle_initiation = tile_detect(battle_zone)
+      tp_initiation = tile_detect(tptiles)
       // if(battle_St)battle = true
       function move(changepos){
         if (battle== true )return  
-        boundary = tile_detect(collision)
+        boundary = tile_detect(collision[playerdata.map])
         if(boundary)return
 
         let i = 0

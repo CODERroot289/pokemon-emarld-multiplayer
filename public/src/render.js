@@ -8,8 +8,7 @@ resx = 0
 resy = 0
 
 
-const mapImage = new Image();
-mapImage.src = '/map'; 
+
 
 boundarymoment =false
 const wx = 480
@@ -304,10 +303,13 @@ function render() {
 			 
 
 			 function loadmap() {
+					 	const mapImage = new Image();
+						mapImage.src = `/map?name=${playerdata.map}.png`; 
 			 			ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-
-
+			 			ctx.rect(0, 0, canvas.width, canvas.height);
+			 			ctx.fillStyle = "black";
+						ctx.fill();
+			    	
 			    	resx = mapImage.width
 			    	resy = mapImage.height
 			    	lx= ((playerdata.x/16)-(wx/16)/2)*16
