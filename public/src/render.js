@@ -9,6 +9,15 @@ resy = 0
 
 
 
+Maps = {
+		Map: new Image(),
+		Littleroottown: new Image(),
+		Oldaletown: new Image()
+}
+Maps.Map.src = `/map?name=Map.png`; 
+Maps.Littleroottown.src = `/map?name=Littleroottown.png`; 
+Maps.Oldaletown.src = `/map?name=Oldaletown.png`; 
+
 
 boundarymoment =false
 const wx = 480
@@ -303,12 +312,11 @@ function render() {
 			 
 
 			 function loadmap() {
-					 	const mapImage = new Image();
-						mapImage.src = `/map?name=${playerdata.map}.png`; 
+					 	const mapImage = Maps[playerdata.map]
 			 			ctx.clearRect(0, 0, canvas.width, canvas.height);
-			 			ctx.rect(0, 0, canvas.width, canvas.height);
-			 			ctx.fillStyle = "black";
-						ctx.fill();
+			 			// ctx.rect(0, 0, canvas.width, canvas.height);
+			 			// ctx.fillStyle = "black";
+						// ctx.fill();
 			    	
 			    	resx = mapImage.width
 			    	resy = mapImage.height

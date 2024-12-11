@@ -8,6 +8,16 @@ let battle_initiation = false
 let tp_initiation = false 
 targetdif = 0
 let lastkey = ""
+
+
+tptiles = {
+    Map: [],
+    Littleroottown: [],
+    Oldaletown: []
+}
+
+
+
 // collision = [[304,288]]
 // tp = teleporters
 // console.log(tp)
@@ -102,18 +112,20 @@ function updatepos(){
 
                 }
               }
-          }catch{}
+          }catch{
+            console.log("l")
+          }
       }
 
-      tptiles = []
-      for(x of teleporters[playerdata.map]){
-          tptiles.push(x.coord)
-      }
-
+    if(tptiles[playerdata.map].length ==0){
+            for(x of teleporters[playerdata.map]){
+             tptiles[playerdata.map].push(x.coord)
+        }
+    }
       boundary = tile_detect(collision[playerdata.map])
       if(boundary)return
       battle_initiation = tile_detect(battle_zone)
-      tp_initiation = tile_detect(tptiles)
+      tp_initiation = tile_detect(tptiles[playerdata.map])
       // if(battle_St)battle = true
       function move(changepos){
         if (battle== true )return  
