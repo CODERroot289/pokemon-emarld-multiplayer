@@ -66,7 +66,7 @@ io.on('connection', (socket) => {
   socket.on('setName', (name) => {
     const position = { x: 2160, y: 4000 }
 
-    const player = { id: socket.id, name, x: position.x, y: position.y ,motion:"northstanding",map:"Map",pokemons:[{"pokemon":"rayquaza","level":10}]}; 
+    const player = { id: socket.id, name, x: position.x, y: position.y ,motion:"northstanding",Map:"Map",pokemons:[{"pokemon":"rayquaza","level":10}]}; 
     players.push(player);
     console.log(`Player joined: ${name} at (${position.x}, ${position.y})`);
 

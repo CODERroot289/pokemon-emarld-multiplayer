@@ -10,7 +10,7 @@ targetdif = 0
 let lastkey = ""
 
 
-tptiles = {
+const tptiles = {
     Map: [],
     Littleroottown: [],
     Oldaletown: []
@@ -41,36 +41,59 @@ function updatepos(){
 
        }
    }
-
+   if (playerdata.y%16 !== 0){
+        playerdata.y = Math.ceil(playerdata.y/16)*16
+   }
    if (tp_initiation){
     // console.log("tp me")
     tp_initiation = false
-    function getcoorfromname(name,map) {
-            for (u of teleporters[map]){
+    function getcoorfromname(name,m) {
+            for (u of teleporters[m]){
                 if (u.name == name){
                     return  u.coord
                 }
             }
     }
-    for (x of teleporters[playerdata.map]){
-
+    for (x of teleporters[playerdata.Map]){
         if (JSON.stringify(x.coord) == JSON.stringify([playerdata.x,playerdata.y])){
+        // console.log(x.mmap)
 
+           const m = x 
+           coord = getcoorfromname(m.tp,m.mmap)
 
-           coord = getcoorfromname(x.tp,x.map)
-           // m = x 
            // console.log(coord)
+           let animationProgressCalled = false; 
+
+            gsap.to('#gameOverlay', {
+                opacity: 1,
+                repeat: 1,
+                yoyo: true,
+                duration: 0.4,
+                onUpdate: function () {
+                    const progress = this.progress(); 
+
+                    if (!animationProgressCalled && progress >= 0.5) { 
+                        animationProgressCalled = true; 
+                        playerdata.Map = m.mmap;
+                        playerdata.x = coord[0];
+                        playerdata.y = coord[1];
+                        console.log(m.mmap);
+                    }
+                },
+            });
            // gsap.to('#gameOverlay',{
            //      opacity:1,
            //      repeat:1,
            //      yoyo:true,
-           //      duration:.3,
-                // onComplete:async function(){
-            playerdata.map = x.map
-            playerdata.x = coord[0]
-            playerdata.y = coord[1]
-                    // }
+           //      duration:.4,
+           //      onComplete:function(){
+           //          playerdata.Map = m.mmap
+           //          playerdata.x = coord[0]
+           //          playerdata.y = coord[1]
+           //          console.log(m.mmap)
+           //          }
            // })
+           // console.log(playerdata.Map)
             break
         }
     }
@@ -116,20 +139,22 @@ function updatepos(){
             console.log("l")
           }
       }
+    
 
-    if(tptiles[playerdata.map].length ==0){
-            for(x of teleporters[playerdata.map]){
-             tptiles[playerdata.map].push(x.coord)
+    if(tptiles[playerdata.Map].length ==0){
+            for(x of teleporters[playerdata.Map]){
+             tptiles[playerdata.Map].push(x.coord)
         }
     }
-      boundary = tile_detect(collision[playerdata.map])
+
+      boundary = tile_detect(collision[playerdata.Map])
       if(boundary)return
       battle_initiation = tile_detect(battle_zone)
-      tp_initiation = tile_detect(tptiles[playerdata.map])
+      tp_initiation = tile_detect(tptiles[playerdata.Map])
       // if(battle_St)battle = true
       function move(changepos){
         if (battle== true )return  
-        boundary = tile_detect(collision[playerdata.map])
+        boundary = tile_detect(collision[playerdata.Map])
         if(boundary)return
 
         let i = 0

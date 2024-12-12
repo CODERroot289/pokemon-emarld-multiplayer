@@ -312,8 +312,16 @@ function render() {
 			 
 
 			 function loadmap() {
-					 	const mapImage = Maps[playerdata.map]
 			 			ctx.clearRect(0, 0, canvas.width, canvas.height);
+					 	// console.log(playerdata.Map)
+					 	let mapImage = Maps[playerdata.Map]
+					 		// console.log("|",playerdata.Map.toString(),"|")
+					 	// if (playerdata.Map.toString() === "function map() { [native code] }"){
+					 		// playerdata.Map ="Map"
+					 		// mapImage = Maps["Map"]
+					 		// console.log(mapImage)
+					 	// }
+					 	// if (mapImage)return
 			 			// ctx.rect(0, 0, canvas.width, canvas.height);
 			 			// ctx.fillStyle = "black";
 						// ctx.fill();
