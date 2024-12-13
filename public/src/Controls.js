@@ -46,6 +46,7 @@ function updatepos(){
    }
    if (tp_initiation){
     // console.log("tp me")
+    clearInterval(intervalId)
     tp_initiation = false
     function getcoorfromname(name,m) {
             for (u of teleporters[m]){
@@ -77,9 +78,14 @@ function updatepos(){
                         playerdata.Map = m.mmap;
                         playerdata.x = coord[0];
                         playerdata.y = coord[1];
-                        console.log(m.mmap);
+                        // console.log(m.mmap);
+                        updatepos()
                     }
                 },
+                onComplete: function () {
+
+                    document.getElementById("gameOverlay").style.opacity = 0
+                 }
             });
            // gsap.to('#gameOverlay',{
            //      opacity:1,
@@ -150,12 +156,14 @@ function updatepos(){
       boundary = tile_detect(collision[playerdata.Map])
       if(boundary)return
       battle_initiation = tile_detect(battle_zone)
+
       tp_initiation = tile_detect(tptiles[playerdata.Map])
       // if(battle_St)battle = true
       function move(changepos){
         if (battle== true )return  
         boundary = tile_detect(collision[playerdata.Map])
         if(boundary)return
+        // if(tp_initiation)return
 
         let i = 0
         let walkdelay
