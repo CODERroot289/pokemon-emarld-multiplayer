@@ -348,10 +348,7 @@ function render() {
 				    	player.draw()
 				    	if(Object.keys(players)[0])
 				    		for (x of Object.keys(players)){
-				    			if ((playerdata.x-(Math.floor(wx/2))<= players[x].position.x) &&(playerdata.y-(Math.floor(wx/2))<= players[x].position.y)){
-				    				
-				    				
-				    				
+				    			if ((playerdata.x-(Math.floor(wx/2))<= players[x].position.x) &&(playerdata.y-(Math.floor(wx/2))<= players[x].position.y)&&(players[x].Map == playerdata.Map)){	    				
 				    			
 				    				players[x].draw()	
 				    			}
@@ -444,6 +441,7 @@ socket.on('playerupdate', (splayer) => {
 	    players[splayer.player.id].frames.val = splayer.player.val
 	    players[splayer.player.id].msg = splayer.player.msg
 	    players[splayer.player.id].name = splayer.player.name
+	    players[splayer.player.id].Map = splayer.player.Map
 
         
 	

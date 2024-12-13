@@ -2,7 +2,11 @@ let opponent_pokemon
 let opp_pokemon 
 let my_pokemon 
 let mypokemon 
-
+const gameoverlay =  document.getElementById("gameOverlay")
+let opname = document.getElementById("opname")
+let myname = document.getElementById("myname")
+const myhealthbar = document.getElementById("myhealthbar")
+const ophealthbar = document.getElementById("ophealthbar")
 class Show_pokemon{
     constructor({position,image = "",name = "",insize={x:0,y:0}}){
         this.position = position
@@ -25,6 +29,11 @@ class Show_pokemon{
             this.position.x, this.position.y, 
             pokeimg.width+this.insize.x, pokeimg.height+this.insize.y
         );
+
+        // opname.style.position= "absolute";
+        // console.log(this.name)
+        // opname.innerText = opponent_pokemon.name
+        // myname.innerText = my_pokemon.name
     // }
 
     }
@@ -54,7 +63,7 @@ my_pokemon = new Show_pokemon({
 const battle_bg = new Image();
 battle_bg.src = './battle-arenas/grass.png'; 
 function render_battle(){
-    gameoverlay =  document.getElementById("gameOverlay")
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(
         	battle_bg, 
@@ -67,18 +76,33 @@ function render_battle(){
 
     gamebox = document.getElementById("gamebox")
     gamebox.style.display = "inline-flex"
+    myhealthbar.style.display = "inline-flex"
+    ophealthbar.style.display = "inline-flex"
     gamemsgbox = document.getElementById("msg")
-    gamebox.style.display = "inline-flex"
-    // console.log(opponent_pokemon)
+
+
+
+
+
     if (opponent_pokemon){
 
     opp_pokemon.image =opponent_pokemon.img
+    opname.innerText = opponent_pokemon.Pokemon
+    ophealthbar.style.top = `${Math.floor(gameoverlay.clientHeight*((opp_pokemon.position.y-(opp_pokemon.position.y*.2))/canvas.height))}px`
+    ophealthbar.style.left = `${Math.floor(gameoverlay.clientWidth*((opp_pokemon.position.x-(opp_pokemon.position.x*.9))/canvas.width))}px`
+    ophealthbar.style.width = `25vw`
+    ophealthbar.style.height = `15vh`
     }
     opp_pokemon.draw()
 
     if (mypokemon){
 
+    myname.innerText = mypokemon.Pokemon
     my_pokemon.image =mypokemon.img
+    myhealthbar.style.top = `${Math.floor(gameoverlay.clientHeight*(my_pokemon.position.y*1.4/canvas.height))}px`
+    myhealthbar.style.left = `${Math.floor(gameoverlay.clientWidth*((my_pokemon.position.x*5.5)/canvas.width))}px`
+    myhealthbar.style.width = `25vw`
+    myhealthbar.style.height = `15vh`
     }
     my_pokemon.draw()
 
@@ -100,8 +124,10 @@ socket.on('gameData', (pokemonData) => {
 
             setTimeout(function() {
                 battle = false
-                gamebox = document.getElementById("gamebox")
+                // gamebox = document.getElementById("gamebox")
                 gamebox.style.display = "none"
+                myhealthbar.style.display = "none"
+                ophealthbar.style.display = "none"
                 started=false
                 end_battle=true
                 opponent_pokemon = {}
