@@ -312,6 +312,7 @@ function render() {
 			 
 
 			 function loadmap() {
+			 			ctx.imageSmoothingEnabled = false;
 			 			ctx.clearRect(0, 0, canvas.width, canvas.height);
 					 	// console.log(playerdata.Map)
 					 	let mapImage = Maps[playerdata.Map]
