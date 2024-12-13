@@ -155,7 +155,7 @@ function updatepos(){
 
       boundary = tile_detect(collision[playerdata.Map])
       if(boundary)return
-      // battle_initiation = true //tile_detect(battle_zone)
+      battle_initiation = tile_detect(battle_zone)
 
       tp_initiation = tile_detect(tptiles[playerdata.Map])
       // if(battle_St)battle = true
