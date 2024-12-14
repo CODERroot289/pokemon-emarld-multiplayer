@@ -189,7 +189,7 @@ io.on('connection', (socket) => {
     if (reqdata[0] == "wild"){
       async function getRandomPokemon() {
             const minId = 1; // Start of National Dex
-            const maxId = 386; // End of Gen 3 Pokémon (Emerald/FireRed)
+            const maxId = 1025; // End of Gen 3 Pokémon (Emerald/FireRed)
 
             // Generate a random ID within the range
             const randomId = Math.floor(Math.random() * (maxId - minId + 1)) + minId;
