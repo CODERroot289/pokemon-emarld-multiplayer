@@ -158,18 +158,19 @@ io.on('connection', (socket) => {
                     pokemonData[`${stat.stat.name.toUpperCase()}`] = `${calculatedStat}`
                   });
                     // console.log(pokemonData)
-                    io.emit("gameData",pokemonData )
                     // return pokemonData
                   const moves = data.moves;
                   moves.forEach(move => {
                     const levelDetails = move.version_group_details.find(detail => detail.version_group.name === 'emerald');
       
                     if (levelDetails && levelDetails.move_learn_method.name === 'level-up') {
+                      if (levelDetails.level_learned_at<= level )pokemonData["attacks"].push(move.move.name)
                       
                       
                       
                     }
                   });
+                    io.emit("gameData",pokemonData )
       
                 })
                 // .catch(error => {

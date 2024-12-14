@@ -78,7 +78,7 @@ function render_battle(){
     gamebox.style.display = "inline-flex"
     myhealthbar.style.display = "inline-flex"
     ophealthbar.style.display = "inline-flex"
-    gamemsgbox = document.getElementById("msg")
+    
 
 
 
@@ -114,22 +114,35 @@ socket.on('gameData', (pokemonData) => {
     if (pokemonData["playerId"] == playerdata.id){
         if (pokemonData.con == "wild"){
 
-        console.log(opponent_pokemon)
         opponent_pokemon = pokemonData
         socket.emit('gamereq', ["my",playerdata.id]);
+        // console.log(opponent_pokemon)
         }
         if (pokemonData.con == "my"){
-            console.log(mypokemon)
             mypokemon = pokemonData
-
+            console.log(mypokemon)
+            attackboxes = document.getElementById("leftcon")
+            detailshow = document.getElementById("Attackinfo")
+            const buttons = attackboxes.querySelectorAll('button'); 
+            buttons.forEach((button, index) => {
+              button.textContent = mypokemons.attacks[index] || `---`;
+              button.style.display = "block"
+              button.addEventListener('click', () => {
+                console.log(`${button.textContent} clicked!`);
+              });
+            }); 
+            gamemsgbox = document.getElementById("msg")
+            attackboxes.style.display = "gird"
+            detailshow.style.display = "block"
+            msg.style.display = "none"
             setTimeout(function() {
                 battle = false
-                // gamebox = document.getElementById("gamebox")
                 gamebox.style.display = "none"
                 myhealthbar.style.display = "none"
                 ophealthbar.style.display = "none"
                 started=false
                 end_battle=true
+
                 opponent_pokemon = {}
 
 
