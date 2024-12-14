@@ -82,22 +82,28 @@
 
         #ophealthbar{
           display: none;
+          padding:10px;
           position: absolute;
           background: #ebed96;
           width: 50vh;
-          height: 15vh;
+/*          height: 15vh;*/
           border: 6px solid black;
           border-radius: 5px;
+          flex-direction: column;
+          flex-wrap: wrap;
 
         }
         #myhealthbar{
           display: none;
           position: absolute;
+          padding:10px;
           background: #ebed96;
           width: 50vh;
-          height: 15vh;
+/*          height: 15vh;*/
           border: 6px solid black;
           border-radius: 5px;
+          flex-direction: column;
+          flex-wrap: wrap;
 
         }
 
@@ -111,8 +117,49 @@
     
   </div>
 <canvas id="gameCanvas" width="480" height="320"></canvas>
-<div id="ophealthbar" ><h1 id="opname" style="margin: 5px;">++</h1></div>
-<div id="myhealthbar"><h1 id="myname" style="margin: 5px;">--</h1></div>
+<div id="ophealthbar" ><h1 id="opname" style="margin: 5px;">++</h1>
+  <div style="position:relative;">
+    <div style="
+    height:15px;
+    width:100%;
+    background:#ccc;
+/*    margin: 15px;*/
+
+    "></div> 
+    <div style="
+    position: absolute;
+    height:15px;
+    background:green;
+    width:50%;
+    top:0;
+    left:0;
+    left:0;
+    "></div> 
+  </div>
+</div>
+<div id="myhealthbar"><h1 id="myname" style="margin: 5px;">--</h1>
+  <div style="position:relative;">
+    <div style="
+    height:15px;
+    width:100%;
+    background:#ccc;
+/*    margin: 15px;*/
+
+    "></div> 
+    <div style="
+    position: absolute;
+    height:15px;
+    background:green;
+    width:50%;
+    top:0;
+    left:0;
+    left:0;
+    "></div> 
+  </div>
+
+
+
+</div>
 <div id="gamebox">
   <div id="leftcon"style="
 

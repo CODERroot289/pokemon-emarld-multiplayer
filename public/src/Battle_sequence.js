@@ -91,7 +91,7 @@ function render_battle(){
     ophealthbar.style.top = `${Math.floor(gameoverlay.clientHeight*((opp_pokemon.position.y-(opp_pokemon.position.y*.2))/canvas.height))}px`
     ophealthbar.style.left = `${Math.floor(gameoverlay.clientWidth*((opp_pokemon.position.x-(opp_pokemon.position.x*.9))/canvas.width))}px`
     ophealthbar.style.width = `25vw`
-    ophealthbar.style.height = `15vh`
+    // ophealthbar.style.height = `15vh`
     }
     opp_pokemon.draw()
 
@@ -102,7 +102,7 @@ function render_battle(){
     myhealthbar.style.top = `${Math.floor(gameoverlay.clientHeight*(my_pokemon.position.y*1.4/canvas.height))}px`
     myhealthbar.style.left = `${Math.floor(gameoverlay.clientWidth*((my_pokemon.position.x*5.5)/canvas.width))}px`
     myhealthbar.style.width = `25vw`
-    myhealthbar.style.height = `15vh`
+    // myhealthbar.style.height = `15vh`
     }
     my_pokemon.draw()
 
@@ -134,7 +134,7 @@ socket.on('gameData', (pokemonData) => {
 
 
                 updatepos()
-            }, 7000);
+            }, 7000*100);
             
         }
     }
