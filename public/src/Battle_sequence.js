@@ -125,7 +125,7 @@ socket.on('gameData', (pokemonData) => {
             detailshow = document.getElementById("Attackinfo")
             const buttons = attackboxes.querySelectorAll('button'); 
             buttons.forEach((button, index) => {
-              button.textContent = mypokemons.attacks[index] || `---`;
+              button.textContent = mypokemon.attacks[index] || `---`;
               button.style.display = "block"
               button.addEventListener('click', () => {
                 console.log(`${button.textContent} clicked!`);
