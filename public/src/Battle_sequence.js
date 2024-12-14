@@ -134,7 +134,7 @@ socket.on('gameData', (pokemonData) => {
 
 
                 updatepos()
-            }, 7000*100);
+            }, 7000);
             
         }
     }
