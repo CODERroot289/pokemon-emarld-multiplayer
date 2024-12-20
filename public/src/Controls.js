@@ -44,6 +44,9 @@ function updatepos(){
    if (playerdata.y%16 !== 0){
         playerdata.y = Math.ceil(playerdata.y/16)*16
    }
+   if (playerdata.x%16 !== 0){
+        playerdata.x = Math.ceil(playerdata.x/16)*16
+   }
    if (tp_initiation){
     // console.log("tp me")
     clearInterval(intervalId)
