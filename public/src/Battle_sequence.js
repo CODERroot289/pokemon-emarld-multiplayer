@@ -7,12 +7,17 @@ let opname = document.getElementById("opname")
 let myname = document.getElementById("myname")
 const myhealthbar = document.getElementById("myhealthbar")
 const ophealthbar = document.getElementById("ophealthbar")
+const myhealthbar_ = document.getElementById("myhealthbar_")
+const ophealthbar_ = document.getElementById("ophealthbar_")
+let ophealth = 0
+let myhealth = 0
 class Show_pokemon{
     constructor({position,image = "",name = "",insize={x:0,y:0}}){
         this.position = position
         this.image = image
         this.name = name
         this.insize = insize
+
     }
     draw(){
         if (this.image == "")return
@@ -91,6 +96,8 @@ function render_battle(){
     ophealthbar.style.top = `${Math.floor(gameoverlay.clientHeight*((opp_pokemon.position.y-(opp_pokemon.position.y*.2))/canvas.height))}px`
     ophealthbar.style.left = `${Math.floor(gameoverlay.clientWidth*((opp_pokemon.position.x-(opp_pokemon.position.x*.9))/canvas.width))}px`
     ophealthbar.style.width = `25vw`
+    ophealthbar_.style.width =`${ophealth}%`
+
     // ophealthbar.style.height = `15vh`
     }
     opp_pokemon.draw()
@@ -102,6 +109,7 @@ function render_battle(){
     myhealthbar.style.top = `${Math.floor(gameoverlay.clientHeight*(my_pokemon.position.y*1.4/canvas.height))}px`
     myhealthbar.style.left = `${Math.floor(gameoverlay.clientWidth*((my_pokemon.position.x*5.5)/canvas.width))}px`
     myhealthbar.style.width = `25vw`
+    myhealthbar_.style.width =`${myhealth}%`
     // myhealthbar.style.height = `15vh`
     }
     my_pokemon.draw()
@@ -109,50 +117,105 @@ function render_battle(){
     }
 
 
-socket.on('gameData', (pokemonData) => {
+socket.on('gameData', (Data) => {
         // console.log(pokemonData)
+    pokidatas =[Data.opppoki,Data.mypoki]
+    pokidatas.forEach(pokemonData =>{
+
     if (pokemonData["playerId"] == playerdata.id){
         if (pokemonData.con == "wild"){
 
+
         opponent_pokemon = pokemonData
-        socket.emit('gamereq', ["my",playerdata.id]);
+
+
+        if((opponent_pokemon.HP/Data.OPHP)*100>=0){
+            ophealth = (opponent_pokemon.HP/Data.OPHP)*100
+            // console.log(ophealth)
+        // socket.emit('gamereq', ["my",playerdata.id]);
         // console.log(opponent_pokemon)
+            // ophealthbar_.style.width =`${ophealth}`
+        }
+        else{
+            // console.log(ophealth)
+            ophealth = Math.floor((0/Data.OPHP)*100)
+            
+        }
+        
         }
         if (pokemonData.con == "my"){
             mypokemon = pokemonData
-            console.log(mypokemon)
+            // console.log(mypokemon)
             attackboxes = document.getElementById("leftcon")
             detailshow = document.getElementById("Attackinfo")
             const buttons = attackboxes.querySelectorAll('button'); 
+            if((mypokemon.HP/Data.MYHP)*100>=0){
+            myhealth = (mypokemon.HP/Data.MYHP)*100
+                // console.log(ophealth)
+            // socket.emit('gamereq', ["my",playerdata.id]);
+            // console.log(opponent_pokemon)
+                // ophealthbar_.style.width =`${ophealth}`
+            }
+            else{
+                // console.log(ophealth)
+                myhealth = Math.floor((0/Data.MYHP)*100)
+                
+            }
+
+            // buttons.forEach((button, index) => {
+            //   // const newButton = button.cloneNode(true); 
+            //   function handleClick(event) {
+            //         console.log(`${button.textContent} clicked!`);
+            //   }
+            //   button.removeEventListener("click", handleClick);
+            //   // button.parentNode.replaceChild(newButton, button); 
+            // })
             buttons.forEach((button, index) => {
+              function handleClick(event) {
+                    // console.log(`${button.textContent} clicked!`);
+                    socket.emit('gamereq', ["wild",playerdata.id,button.textContent]);
+              }
+              // print(1)
+
               button.textContent = mypokemon.attacks[index] || `---`;
               button.style.display = "block"
-              button.addEventListener('click', () => {
-                console.log(`${button.textContent} clicked!`);
-              });
+              const newButton = button.cloneNode(true); 
+              // button.removeEventListener("click", handleClick);
+              button.onclick =()=> handleClick();
             }); 
             gamemsgbox = document.getElementById("msg")
             attackboxes.style.display = "gird"
             detailshow.style.display = "block"
             msg.style.display = "none"
-            setTimeout(function() {
-                battle = false
-                gamebox.style.display = "none"
-                myhealthbar.style.display = "none"
-                ophealthbar.style.display = "none"
-                started=false
-                end_battle=true
+            // setTimeout(function() {
+            //     battle = false
+            //     gamebox.style.display = "none"
+            //     myhealthbar.style.display = "none"
+            //     ophealthbar.style.display = "none"
+            //     started=false
+            //     end_battle=true
 
-                opponent_pokemon = {}
+            //     opponent_pokemon = {}
 
 
-                updatepos()
-            }, 7000);
+            //     updatepos()
+            // }, 7000);
             
         }
     }
 
+    })   
+    if (Data.stop == true){
+        battle = false
+        gamebox.style.display = "none"
+        myhealthbar.style.display = "none"
+        ophealthbar.style.display = "none"
+        started=false
+        end_battle=true
 
+        opponent_pokemon = {}
+        updatepos()
+    }
   // console.log('Game state received:', gameState);
 
 

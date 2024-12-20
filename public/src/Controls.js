@@ -79,12 +79,12 @@ function updatepos(){
                         playerdata.x = coord[0];
                         playerdata.y = coord[1];
                         // console.log(m.mmap);
-                        updatepos()
                     }
                 },
                 onComplete: function () {
 
                     document.getElementById("gameOverlay").style.opacity = 0
+                    updatepos()
                  }
             });
            // gsap.to('#gameOverlay',{

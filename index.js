@@ -7,6 +7,7 @@ const fs = require('fs');
 const PORT = process.env.PORT || 3000;
 
 
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 
@@ -94,12 +95,171 @@ io.on('connection', (socket) => {
     
     console.log(`Updated players after disconnect: ${JSON.stringify(players)}`);
   });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const battles = []
+
+
+
+
+// battle manager
+class wildbattles{
+  constructor({playerId,ppokemon,wpokemon}){
+    this.playerId = playerId
+    this.ppokemon = ppokemon
+    this.wpokemon = wpokemon
+    // console.log(this.playerId,this.ppokemon,this.wpokemon)
+    this.data ={}
+    this.stop = false
+    this.opHP = wpokemon.HP
+    this.myHP = ppokemon.HP
+
+
+  }
+  update_data(){
+    this.data = {"opppoki":this.wpokemon,"mypoki":this.ppokemon,"playerId":this.playerId,"stop":this.stop,"OPHP":this.opHP,"MYHP":this.myHP}
+  
+
+  }
+  senddata(){
+    io.emit("gameData",this.data)
+  }
+  evaluate_damage({con="my",atk}){
+    // console.log(atk,con,"l")
+    if (con == "my"){
+
+    let damage = (((2*this.ppokemon.level)/5)+2)*atk.power*(this.ppokemon.ATTACK/this.ppokemon.DEFENSE)/50+2
+    // console.log(damage)
+    this.wpokemon.HP -=damage
+    this.update_data()
+    this.senddata()
+    this.stop_battle()
+
+    }
+
+  }
+  stop_battle(){
+    if (this.wpokemon.HP <=0){
+
+    this.stop = true
+    this.update_data()
+    this.senddata()
+    delete battles[this.playerId]
+    }
+  }
+  startbattle(){
+    this.update_data()
+    this.senddata()
+    setTimeout(() =>{
+      if (!this.stop){
+
+      this.stop = true
+      this.update_data()
+      this.senddata()
+      delete battles[this.playerId]
+      }
+
+
+    }, 30000);
+
+    // io.emit("gameData",this.ppokemon )
+    // io.emit("gameData",this.wpokemon )
+  }
+
+}
+
+
   socket.on('gamereq', (reqdata) => {
-      function sendpokidata(pokemons){
+    // console.log(reqdata)
+      async function sendmovedata(move){
+        // console.log(move)
+        const url = `https://pokeapi.co/api/v2/move/${move}/`;
+
+        
+        l = fetch(url)
+          .then(response => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then(data => {
+            
+            const moveDetails = {
+              name: data.name,
+              power: data.power,
+              accuracy: data.accuracy,
+              pp: data.pp,
+              type: data.type.name,
+              damage_class: data.damage_class.name,
+              effect: data.effect_entries[0]?.short_effect || "No effect",
+            };
+
+            
+            // console.log(moveDetails);
+            return moveDetails
+          })
+          .catch(error => {
+            console.error(`Error fetching move details: ${error}`);
+          });
+        return l
+      }
+      async function sendpokidata(pokemons,con){
             let pokemonData = {}
 
             pokemonData["playerId"] = reqdata[1]
-            pokemonData["con"] = reqdata[0]
+            pokemonData["con"] = con
+
       
       
             function calculateStat(base_stat, level, isHP) {
@@ -123,7 +283,7 @@ io.on('connection', (socket) => {
       
               pokemonData["level"] = `${level}`
               pokemonData["attacks"] = []
-              l =fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonName}`)
+              l =await fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonName}`)
                 .then(response => {
                   if (!response.ok) {
                     throw new Error('Pokémon not found');
@@ -132,12 +292,12 @@ io.on('connection', (socket) => {
                 })
                 .then(data => {
                   pokemonData["Pokemon"] = `${data.name}`
-                  if (reqdata[0]== "my"){
+                  if (con== "my"){
                   const emeraldSprite = data.sprites.back_default;
                   // console.log("my")
                   pokemonData["img"] = emeraldSprite || 'https://via.placeholder.com/100?text=No+Sprite';
                   }
-                  if (reqdata[0]=="wild") {
+                  if (con=="wild") {
                   // console.log("wild")
                   const emeraldSprite = data.sprites.front_default;
                   pokemonData["img"] = emeraldSprite || 'https://via.placeholder.com/100?text=No+Sprite';
@@ -170,9 +330,14 @@ io.on('connection', (socket) => {
                       
                     }
                   });
-                    io.emit("gameData",pokemonData )
+                  // console.log(pokemonData)
+                    return pokemonData
+                    // return pokemonData
+                    // io.emit("gameData",pokemonData )
       
                 })
+                // console.log(l)
+                return l
                 // .catch(error => {
                 //   console.log('Error: ' + error,pokemon);
       
@@ -186,7 +351,30 @@ io.on('connection', (socket) => {
           
           }
 
-    if (reqdata[0] == "wild"){
+
+
+
+    if (reqdata.length >=3){
+    run =async function (){
+
+        atkdata = await sendmovedata(reqdata[2])
+        // console.log(atkdata)
+        if(!atkdata)return
+        if(!battles[reqdata[1]])return
+        battles[reqdata[1]].evaluate_damage({atk:atkdata})
+
+        return
+      }
+    try{
+
+    run()
+    }
+    catch (error){console.log(error)}
+
+    return
+    }
+
+    else if (reqdata[0] == "wild"){
       async function getRandomPokemon() {
             const minId = 1; // Start of National Dex
             const maxId = 1025; // End of Gen 3 Pokémon (Emerald/FireRed)
@@ -211,20 +399,30 @@ io.on('connection', (socket) => {
       sendopinfo = async function() {
 
         pokemon = await getRandomPokemon()
-
+        index = players.findIndex(player => player.id === reqdata[1])
         pokemons = [{"pokemon":pokemon,"level":3}]
-        sendpokidata(pokemons,reqdata[0])
+        if (!players[index])return
+        ppokemonD =await sendpokidata([players[index].pokemons[0]],"my")
+        opokemonD = await sendpokidata(pokemons,reqdata[0])
+        // console.log(ppokemonD,opokemonD)
+        battles[ reqdata[1]] = new wildbattles({
+          playerId: reqdata[1],
+          ppokemon:ppokemonD,
+          wpokemon:opokemonD
+        })
+        battles[reqdata[1]].startbattle()
 
       }    
       sendopinfo()
     }
-       if (reqdata[0] == "my"){
-        index = players.findIndex(player => player.id === reqdata[1])
-        console.log([players[index].pokemons[0]])
-        // pokemons = [{"pokemon":pokemon,"level":3}]
-        sendpokidata([players[index].pokemons[0]],reqdata[0])
+      //  if (reqdata[0] == "my"){
+      //   index = players.findIndex(player => player.id === reqdata[1])
+      //   console.log([players[index].pokemons[0]])
+      //   // pokemons = [{"pokemon":pokemon,"level":3}]
+      //   // sendpokidata([players[index].pokemons[0]],reqdata[0])
 
-      }    
+
+      // }    
 
  
 
