@@ -20,7 +20,7 @@ const tptiles = {
 
 // collision = [[304,288]]
 // tp = teleporters
-// console.log(tp)
+// console.log(tp) 
 function updatepos(){
 
     const intervalId = setInterval(() => {
