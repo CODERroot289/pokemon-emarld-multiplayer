@@ -8,7 +8,7 @@ const ctx = canvas.getContext('2d');
 // data = {}
 let playerdata
 const playerName = prompt("Please enter your name", "");
-// const playerName = "idk"
+// const playerName = idk"
 
 
 
