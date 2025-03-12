@@ -173,6 +173,8 @@ socket.on('gameData', (Data) => {
             buttons.forEach((button, index) => {
               function handleClick(event) {
                     // console.log(`${button.textContent} clicked!`);
+                    audio = new Audio('https://creatorset-public.s3.us-east-1.amazonaws.com/public-audio/Minecraft+-+Hit+(Sound+Effect).mp3');
+                    audio.play();
                     socket.emit('gamereq', ["wild",playerdata.id,button.textContent]);
               }
               // print(1)
