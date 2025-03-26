@@ -21,7 +21,8 @@ const tptiles = {
 // collision = [[304,288]]
 // tp = teleporters
 // console.log(tp) 
-function updatepos(){
+function updatepos(a="n"){
+    console.log(a)
 
     const intervalId = setInterval(() => {
       if (targetdif == 0){
@@ -87,7 +88,7 @@ function updatepos(){
                 onComplete: function () {
 
                     document.getElementById("gameOverlay").style.opacity = 0
-                    updatepos()
+                    updatepos("l")
                  }
             });
            // gsap.to('#gameOverlay',{

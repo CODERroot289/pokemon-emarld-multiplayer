@@ -1,48 +1,19 @@
-let opponent_pokemon 
-let opp_pokemon 
-let my_pokemon 
-let mypokemon 
-const gameoverlay =  document.getElementById("gameOverlay")
-let opname = document.getElementById("opname")
-let myname = document.getElementById("myname")
-const myhealthbar = document.getElementById("myhealthbar")
-const ophealthbar = document.getElementById("ophealthbar")
-const myhealthbar_ = document.getElementById("myhealthbar_")
-const ophealthbar_ = document.getElementById("ophealthbar_")
-let ophealth = 0
-let myhealth = 0
-class Show_pokemon{
-    constructor({position,image = "",name = "",insize={x:0,y:0}}){
-        this.position = position
-        this.image = image
-        this.name = name
-        this.insize = insize
+function res_b(){
 
-    }
-    draw(){
-        if (this.image == "")return
-        // console.log("hi")
-        const pokeimg = new Image();
-        pokeimg.src = this.image
-        // pokeimg.onload = () => {
-        ctx.drawImage(
-            pokeimg, 
-            0,0, 
-            pokeimg.width,pokeimg.height ,
-            // 0, 0, 
-            // canvas.width, canvas.height
-            this.position.x, this.position.y, 
-            pokeimg.width+this.insize.x, pokeimg.height+this.insize.y
-        );
-
-        // opname.style.position= "absolute";
-        // console.log(this.name)
-        // opname.innerText = opponent_pokemon.name
-        // myname.innerText = my_pokemon.name
-    // }
-
-    }
-}
+opponent_pokemon = undefined
+opp_pokemon = undefined
+my_pokemon = undefined
+mypokemon = undefined
+gameoverlay =  document.getElementById("gameOverlay")
+opname = document.getElementById("opname")
+myname = document.getElementById("myname")
+myhealthbar = document.getElementById("myhealthbar")
+ophealthbar = document.getElementById("ophealthbar")
+myhealthbar_ = document.getElementById("myhealthbar_")
+ophealthbar_ = document.getElementById("ophealthbar_")
+ophealth = 0
+myhealth = 0
+stop = true
 
 opp_pokemon = new Show_pokemon({
     position:{
@@ -65,10 +36,54 @@ my_pokemon = new Show_pokemon({
 
 })
 
+
+}
+audio = new Audio('https://creatorset-public.s3.us-east-1.amazonaws.com/public-audio/Minecraft+-+Hit+(Sound+Effect).mp3');
+
+class Show_pokemon{
+    constructor({position,image = "",name = "",insize={x:0,y:0}}){
+        this.position = position
+        this.image = image
+        this.pokeimg = new Image();
+        this.posy = position.y
+
+        this.name = name
+        this.insize = insize
+
+    }
+    draw(){
+        if (this.image == "")return
+        // console.log("hi")
+
+        this.pokeimg.src = this.image
+        // this.pokeimg.onload = () => {
+        ctx.drawImage(
+            this.pokeimg, 
+            0,0, 
+            this.pokeimg.width,this.pokeimg.height ,
+            // 0, 0, 
+            // canvas.width, canvas.height
+            this.position.x, this.posy, 
+            this.pokeimg.width+this.insize.x, this.pokeimg.height+this.insize.y
+        );
+
+        // opname.style.position= "absolute";
+        // console.log(this.name)
+        // opname.innerText = opponent_pokemon.name
+        // myname.innerText = my_pokemon.name
+    // }
+
+    }
+}
+
+res_b()
+
+
 const battle_bg = new Image();
 battle_bg.src = './battle-arenas/grass.png'; 
 function render_battle(){
-
+    stop = true
+    gameoverlay.style.opacity = 0
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(
         	battle_bg, 
@@ -91,8 +106,15 @@ function render_battle(){
 
     if (opponent_pokemon){
 
+
     opp_pokemon.image =opponent_pokemon.img
-    opname.innerText = opponent_pokemon.Pokemon
+    if(opponent_pokemon.Pokemon){
+        opname.innerText = opponent_pokemon.Pokemon[0].toUpperCase()+opponent_pokemon.Pokemon.slice(1)+"\tlvl:"+opponent_pokemon.level
+    }
+    else{
+        opname.innerText = opponent_pokemon.Pokemon+"\tlvl:"+opponent_pokemon.level
+
+    }
     ophealthbar.style.top = `${Math.floor(gameoverlay.clientHeight*((opp_pokemon.position.y-(opp_pokemon.position.y*.2))/canvas.height))}px`
     ophealthbar.style.left = `${Math.floor(gameoverlay.clientWidth*((opp_pokemon.position.x-(opp_pokemon.position.x*.9))/canvas.width))}px`
     ophealthbar.style.width = `25vw`
@@ -104,7 +126,13 @@ function render_battle(){
 
     if (mypokemon){
 
-    myname.innerText = mypokemon.Pokemon
+    if(mypokemon.Pokemon instanceof String){
+        myname.innerText = mypokemon.Pokemon[0].toUpperCase()+mypokemon.Pokemon.slice(1) +"\tlvl:"+mypokemon.level
+    }
+    else{
+
+        myname.innerText = mypokemon.Pokemon+"\tlvl:"+mypokemon.level
+    }
     my_pokemon.image =mypokemon.img
     myhealthbar.style.top = `${Math.floor(gameoverlay.clientHeight*(my_pokemon.position.y*1.4/canvas.height))}px`
     myhealthbar.style.left = `${Math.floor(gameoverlay.clientWidth*((my_pokemon.position.x*5.5)/canvas.width))}px`
@@ -130,15 +158,20 @@ socket.on('gameData', (Data) => {
 
 
         if((opponent_pokemon.HP/Data.OPHP)*100>=0){
+            if (ophealth != 0 &&ophealth != (opponent_pokemon.HP/Data.OPHP)*100){
+                audio.play()
+            }
             ophealth = (opponent_pokemon.HP/Data.OPHP)*100
             // console.log(ophealth)
+
         // socket.emit('gamereq', ["my",playerdata.id]);
         // console.log(opponent_pokemon)
             // ophealthbar_.style.width =`${ophealth}`
         }
         else{
-            // console.log(ophealth)
+            console.log(ophealth)
             ophealth = Math.floor((0/Data.OPHP)*100)
+            stop = false
             
         }
         
@@ -147,8 +180,32 @@ socket.on('gameData', (Data) => {
             mypokemon = pokemonData
             // console.log(mypokemon)
             attackboxes = document.getElementById("leftcon")
+            msgg = document.getElementById("Attackinfo")
+            rightcon = document.getElementById("rightcon")
             detailshow = document.getElementById("Attackinfo")
             const buttons = attackboxes.querySelectorAll('button'); 
+            if (Data.msg != "" || Data.TURN == false){
+                console.log(Data.TURN,"sd")
+                attackboxes.style.display = "none"
+                rightcon.style.display = "none"
+                msgg.textContent = Data.msg
+                msgg.style.width = "100vw"
+
+
+            }
+            if (Data.TURN == true){
+            // setTimeout(() =>{
+
+                console.log(Data.msg)
+                msgg.textContent = ""
+                attackboxes.style.display = "grid"
+                rightcon.style.display = "grid"
+                msgg.style.width = "20vw"
+
+              }//, 5000);
+
+
+
             if((mypokemon.HP/Data.MYHP)*100>=0){
             myhealth = (mypokemon.HP/Data.MYHP)*100
                 // console.log(ophealth)
@@ -159,6 +216,7 @@ socket.on('gameData', (Data) => {
             else{
                 // console.log(ophealth)
                 myhealth = Math.floor((0/Data.MYHP)*100)
+                stop = false
                 
             }
 
@@ -173,8 +231,9 @@ socket.on('gameData', (Data) => {
             buttons.forEach((button, index) => {
               function handleClick(event) {
                     // console.log(`${button.textContent} clicked!`);
-                    audio = new Audio('https://creatorset-public.s3.us-east-1.amazonaws.com/public-audio/Minecraft+-+Hit+(Sound+Effect).mp3');
+                    if (button.textContent == "---")return
                     audio.play();
+                    attackboxes.style.display = "none"
                     socket.emit('gamereq', ["wild",playerdata.id,button.textContent]);
               }
               // print(1)
@@ -206,17 +265,140 @@ socket.on('gameData', (Data) => {
         }
     }
 
-    })   
-    if (Data.stop == true){
-        battle = false
-        gamebox.style.display = "none"
-        myhealthbar.style.display = "none"
-        ophealthbar.style.display = "none"
-        started=false
-        end_battle=true
+    })
 
-        opponent_pokemon = {}
-        updatepos()
+console.log(Data,"--")
+if (Data.stop == true){
+    console.log(Data.stop,"---")
+        
+        // console.log(Data.length<=1 ,(((opponent_pokemon.HP/Data.OPHP)*100)<=0 || ((mypokemon.HP/Data.MYHP)*100)<=0))
+        console.log("a-----------")
+        r = setInterval(()=>{
+            // console.log(a)
+        function __o(){
+        if(!opponent_pokemon){
+            clearInterval(r)
+            return
+        }
+        // if(!opponent_pokemon.pokeimg){
+        //     clearInterval(r)
+        //     return
+        // }
+        // if(opponent_pokemon.length <= 0){
+        //     clearInterval(r)
+        //     return
+        // }
+        try{
+
+        if (opp_pokemon.pokeimg.height == 0){
+            if ((Data.stop == true)&&(battle == true) && (stop == true)){
+                    setTimeout(()=>{
+                    gamebox.style.display = "none"
+                    myhealthbar.style.display = "none"
+                    ophealthbar.style.display = "none"
+                // console.log(Data.stop)
+                    
+                    updatepos("p")
+                    battle = false
+
+                    started=false
+                    opp_pokemon.posy =60
+                    end_battle=true
+                    opponent_pokemon = {}
+                    res_b()
+                    stop = true
+                    clearInterval(r)
+                    opp_pokemon.pokeimg.height =96
+           
+                    return
+                },2000)
+            }
+            delete Data.stop
+            clearInterval(r)
+            return
+
+        }
+        }
+        catch {
+            clearInterval(r)
+            return
+        }
+        if (Data.stop == true){
+
+        opp_pokemon.pokeimg.height -=1
+        opp_pokemon.posy +=1
+        }
+        }
+        function __m(){
+        if(!my_pokemon){
+            clearInterval(r)
+            return
+        }
+        // if(!opponent_pokemon.pokeimg){
+        //     clearInterval(r)
+        //     return
+        // }
+        // if(opponent_pokemon.length <= 0){
+        //     clearInterval(r)
+        //     return
+        // }
+        try{
+
+            if (my_pokemon.pokeimg.height == 0){
+            if ((Data.stop == true)&&(battle == true) && (stop == true)){
+                    setTimeout(()=>{
+
+                    gamebox.style.display = "none"
+                    myhealthbar.style.display = "none"
+                    ophealthbar.style.display = "none"
+                // console.log(Data.stop)
+                    
+                    updatepos("p")
+                    battle = false
+
+                    started=false
+                    my_pokemon.posy =60
+                    end_battle=true
+                    mypokemon = {}
+                    res_b()
+                    stop = true
+                    clearInterval(r)
+                    my_pokemon.pokeimg.height =96
+           
+                    return
+                    },2000)
+            }
+            delete Data.stop
+            clearInterval(r)
+            return
+
+        
+
+        }
+        }
+        catch {
+            clearInterval(r)
+            return
+        }
+        if (Data.stop == true){
+
+        my_pokemon.pokeimg.height -=1
+        my_pokemon.posy +=1
+        }
+        }
+        async function _(){
+            if (Data.opppoki.HP<=0)await __o()
+            else await __m()
+            // if (stop == true){
+                
+            // opp_pokemon.pokeimg.height =96
+            // }
+        }
+        _()
+        },15)
+        // gamebox.style.display = "none"
+        // myhealthbar.style.display = "none"
+      
     }
   // console.log('Game state received:', gameState);
 
