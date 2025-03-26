@@ -194,7 +194,7 @@ socket.on('gameData', (Data) => {
 
             }
             if (Data.TURN == true){
-            // setTimeout(() =>{
+            setTimeout(() =>{
 
                 console.log(Data.msg)
                 msgg.textContent = ""
@@ -202,7 +202,8 @@ socket.on('gameData', (Data) => {
                 rightcon.style.display = "grid"
                 msgg.style.width = "20vw"
 
-              }//, 5000);
+              }, 3000);
+              }
 
 
 
