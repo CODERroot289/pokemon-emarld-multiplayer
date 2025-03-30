@@ -6,8 +6,40 @@ const ctx = canvas.getContext('2d');
 // Prompt for player name and send to server
 // const playerName = prompt("Enter your name:");
 // data = {}
+
+
+
+function setCookie(name, value, days) {
+    var expires = "";
+    if (days) {
+        var date = new Date();
+        date.setTime(date.getTime() + (days*24*60*60*1000));
+        expires = "; expires=" + date.toUTCString();
+    }
+    document.cookie = name + "=" + (value || "") + expires + "; path=/";
+}
+
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+function deleteCookie(name) {
+    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+}
 let playerdata
-const playerName = prompt("Please enter your name", "");
+if (getCookie("Data") === undefined){
+
+playerName = prompt("Please enter your name", "");
+setCookie("Data",playerName,10000)
+}else{
+    playerName = getCookie("Data")
+    console.log(playerName )
+}
+console.log(playerName )
+
+
 // const playerName = idk"
 
 
@@ -86,8 +118,8 @@ socket.on('gameState', (gameState) => {
 
 gameState.players.forEach(player => {
     // console.log(socket.id == player.id)
-    // console.log(player)
-    if(socket.id == player.id){
+    console.log(player)
+    if(playerName == player.name){
       playerdata = player
       playerdata.val = 0
       playerdata.name = playerName

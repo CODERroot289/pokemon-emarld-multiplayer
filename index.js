@@ -34,7 +34,16 @@ function generateRandomCoordinates() {
     y: Math.floor(Math.random() * (480 - 20))  
   };
 }
+let sd 
+fs.readFile('data.json', 'utf8', (err, data) => {
+  if(err){
 
+  }
+  else{
+    sd = JSON.parse(data)
+    // console.log(sd)
+  }
+});
 
 io.on('connection', (socket) => {
   console.log('A user connected');
@@ -66,6 +75,29 @@ io.on('connection', (socket) => {
   })
   socket.on('setName', (name) => {
     // const position = { x: 2160, y: 4000 }
+    let f = false
+    for (x of sd){
+          console.log(x,"a")
+      if (x.name == name){
+          x.id = socket.id
+          player = x
+          f = true
+          players.push(player);
+          console.log(`Player joined: ${name} at (${x.x}, ${x.y})`);
+          const playerCoordinates = JSON.stringify({ playerId: socket.id, name, x: x.x, y: x.y });
+          console.log(`Sending player coordinates: ${playerCoordinates}`);
+
+          
+          io.emit('gameState', { players });
+
+          
+          console.log(`Current players: ${JSON.stringify(players)}`);
+          break
+
+      }
+    }
+    if (!f){
+
     const position = { x: 2256, y: 3728 }
 
     const player = { id: socket.id, name, x: position.x, y: position.y ,motion:"northstanding",Map:"Map",pokemons:[{"pokemon":"rayquaza","level":10}]}; 
@@ -81,12 +113,42 @@ io.on('connection', (socket) => {
 
     
     console.log(`Current players: ${JSON.stringify(players)}`);
+    }
   });
 
   socket.on('disconnect', () => {
     console.log('A user disconnected');
-    
     const index = players.findIndex(player => player.id === socket.id);
+    // fs.readFile('data.json', 'utf8', (err, data) => {
+    // if (err) {
+    o = false
+    if (players[index]){
+      
+    sd.forEach(x => {
+      if (players[index].name == x.name){
+         sd[sd.indexOf(x)]=players[index]
+         o = true
+      }
+    })
+    }
+    if (!o){
+
+    sd.push(players[index])
+    }
+      console.log()
+        // console.error('Error reading file', err);
+        fs.writeFile("data.json", JSON.stringify(sd, null, 2), (err) => {
+            if (err) {
+                console.error('Error writing file', err);
+            } else {
+                console.log('File has been written');
+            }
+        });
+    // } else {
+        // msg_data = JSON.parse(data).message;
+        // console.log('File data:', data);
+        // }
+    // });
     if (index !== -1) players.splice(index, 1);
     
     
